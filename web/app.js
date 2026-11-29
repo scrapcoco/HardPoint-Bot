@@ -273,10 +273,7 @@ function renderHomeSeries() {
   const startsAt = season?.startsAt ? Date.parse(season.startsAt) : NaN;
   const beforeStart = startsAt > Date.now();
   document.querySelector("#home-season-title").textContent = season?.title || "";
-  const date = document.querySelector("#home-season-date");
   const [y, mo, d] = (season?.starts || "").split("-");
-  date.hidden = !(beforeStart && d);
-  date.textContent = d ? `Старт · ${d}.${mo}.${y}` : "";
   // Ticking timer: to the season start, after it — to the next weekly bracket.
   let target = beforeStart ? startsAt : Date.parse(state.nextBracketAt || "");
   if (Number.isNaN(target)) target = nextMonday4am().getTime();
