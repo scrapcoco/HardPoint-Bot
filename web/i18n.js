@@ -30,7 +30,7 @@
     "Сейчас закрыто": ["Teraz zamknięte", "Closed now"], "● Открыто": ["● Otwarte", "● Open"],
     "Открыто": ["Otwarte", "Open"], "Закрыто": ["Zamknięte", "Closed"], "Акция": ["Promocja", "Deal"],
     "Главная новость": ["Najważniejsze", "Top story"], "Новости": ["Aktualności", "News"], "Подробнее": ["Szczegóły", "Details"],
-    "до старта": ["do startu", "to kick-off"], "Старт": ["Start", "Starts"], "Бот": ["Bot", "Bot"],
+    "до старта": ["do startu", "to kick-off"], "д": ["d", "d"], "Старт": ["Start", "Starts"], "Бот": ["Bot", "Bot"],
     "Акции": ["Promocje", "Deals"], "Цены": ["Ceny", "Prices"], "Часы работы": ["Godziny otwarcia", "Opening hours"],
     "Контакты": ["Kontakt", "Contacts"], "сегодня": ["dziś", "today"], "Открыть турниры": ["Otwórz turnieje", "Open tournaments"],
     "Уточняйте по телефону": ["Zapytaj telefonicznie", "Ask by phone"], "уточняйте": ["zapytaj", "ask"],

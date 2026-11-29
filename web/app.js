@@ -277,20 +277,34 @@ function renderHomeSeries() {
   const [y, mo, d] = (season?.starts || "").split("-");
   date.hidden = !(beforeStart && d);
   date.textContent = d ? `Старт · ${d}.${mo}.${y}` : "";
-  let count;
-  if (beforeStart) {
-    const days = Math.floor((startsAt - Date.now()) / 86400000);
-    count = days >= 1 ? `${days} ${plural(days, "день", "дня", "дней")}` : countdownText(season.startsAt);
-  } else count = countdownText(state.nextBracketAt);
-  document.querySelector("#home-countdown").textContent = count || "—";
-  document.querySelector("#home-countdown-label").textContent = beforeStart ? "до старта" : "до сетки";
-  renderStory(season, d ? `${d}.${mo}.${y}` : "", count, beforeStart);
+  // Ticking timer: to the season start, after it — to the next weekly bracket.
+  let target = beforeStart ? startsAt : Date.parse(state.nextBracketAt || "");
+  if (Number.isNaN(target)) target = nextMonday4am().getTime();
+  countdownTarget = target;
+  tickCountdown();
+  renderStory(season, d ? `${d}.${mo}.${y}` : "", beforeStart);
 }
+// Live countdown "41д 03:12:45": the digits change every second, the "д" stays (translated once).
+let countdownTarget = NaN;
+const pad2 = n => String(n).padStart(2, "0");
+function tickCountdown() {
+  if (Number.isNaN(countdownTarget)) return;
+  const left = Math.max(0, Math.floor((countdownTarget - Date.now()) / 1000));
+  const days = Math.floor(left / 86400), hms = `${pad2(Math.floor(left % 86400 / 3600))}:${pad2(Math.floor(left % 3600 / 60))}:${pad2(left % 60)}`;
+  document.querySelectorAll(".cd").forEach(el => {
+    if (!el.querySelector(".cd-hms")) el.innerHTML = `<span class="cd-days"><b></b><i>д</i></span><b class="cd-hms"></b>`;
+    el.querySelector(".cd-days").hidden = days < 1;
+    const dNode = el.querySelector(".cd-days b");
+    if (dNode.textContent !== String(days)) dNode.textContent = String(days);
+    el.querySelector(".cd-hms").textContent = hms;
+  });
+  if (left === 0 && countdownTarget) { countdownTarget = NaN; setTimeout(renderHomeSeries, 1500); }
+}
+setInterval(tickCountdown, 1000);
 // Full season news, opened by tapping the home cover.
-function renderStory(season, date, count, beforeStart) {
+function renderStory(season, date, beforeStart) {
   document.querySelector("#story-title").textContent = season?.title || "";
   document.querySelector("#story-date").textContent = date || "—";
-  document.querySelector("#story-count").textContent = count || "—";
   document.querySelector("#story-count-label").textContent = beforeStart ? "до старта" : "до сетки";
   const lead = document.querySelector("#story-lead");
   lead.hidden = !season?.text;

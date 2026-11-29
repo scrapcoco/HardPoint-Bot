@@ -831,3 +831,11 @@ button.news-item:active{background:rgba(255,255,255,.05)}
 .home-cover-row .home-cover-count{white-space:nowrap;min-width:0;gap:.35rem}
 .home-cover-row .home-cover-count strong{font-size:1.35rem}
 .home-cover-row .home-cover-count small{font-size:.74rem}
+/* Small live countdown */
+.cd{display:inline-flex;align-items:baseline;gap:.3rem;font-family:Oswald,Montserrat,sans-serif;font-variant-numeric:tabular-nums;color:var(--cyan);white-space:nowrap}
+.cd b{font-weight:700}
+.cd i{font-style:normal;font-size:.7em;opacity:.8;margin-left:.05rem}
+.cd-days[hidden]{display:none}
+.home-cd{padding:.2rem .55rem;border-radius:.5rem;background:rgba(21,19,43,.65);border:1px solid rgba(62,230,224,.35);font-size:1rem;line-height:1.3;
+  text-shadow:0 0 10px rgba(62,230,224,.4)}
+.story-cd{font-size:1.3rem!important}
