@@ -285,8 +285,6 @@ function renderHomeSeries() {
   } else count = countdownText(state.nextBracketAt);
   document.querySelector("#home-countdown").textContent = count || "—";
   document.querySelector("#home-countdown-label").textContent = beforeStart ? "до старта" : "до сетки";
-  const btn = document.querySelector("#home-step-button");
-  btn.textContent = leagueNextButton?.hidden ? "Открыть турниры" : (leagueNextButton?.dataset.label || "Подать заявку");
 }
 // News feed: newest first, three on the home screen.
 function renderHomeNews(news) {
@@ -903,17 +901,22 @@ homeView?.addEventListener("click", e => {
   const link = e.target.closest("[data-open-url]");
   if (link) { openExternal(link.dataset.openUrl); return; }
   const b = e.target.closest("[data-go]"); if (!b) return;
-  if (b.dataset.go === "register") { document.querySelector("#home-step-button")?.click(); return; }
+  if (b.dataset.go === "register") { goHomeStep(); return; }
   if (b.dataset.go === "club") showView(clubView);
   else if (b.dataset.go === "live") showView(liveView);
   else { showView(leagueView); showLeagueSection("overview"); }
   tg?.HapticFeedback?.selectionChanged();
 });
-// Home "Твой шаг" does the same as the button in Турниры.
-document.querySelector("#home-step-button")?.addEventListener("click", () => {
+// The whole season cover is tappable: it does the same as the next-step button in Турниры
+// (registration for a newcomer, the team's next step for a captain).
+function goHomeStep() {
   showView(leagueView);
   if (leagueNextButton && !leagueNextButton.hidden) leagueNextButton.click(); else showLeagueSection("overview");
-});
+  tg?.HapticFeedback?.selectionChanged();
+}
+const homeCover = document.querySelector("#home-cover");
+homeCover?.addEventListener("click", goHomeStep);
+homeCover?.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goHomeStep(); } });
 liveTab5x5?.addEventListener("click", () => switchLiveFormat("5x5"));
 liveTab2x2?.addEventListener("click", () => switchLiveFormat("2x2"));
 liveContent?.addEventListener("click", e => {

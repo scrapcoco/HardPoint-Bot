@@ -786,6 +786,12 @@ button.news-item:active{background:rgba(255,255,255,.05)}
 
 /* ── Season cover: real club photo (player + keyboard) on top, text on a dark fade below ── */
 .home-cover.ed-cover{background:
-  linear-gradient(180deg,rgba(21,19,43,.3) 0%,rgba(21,19,43,0) 14%,rgba(21,19,43,0) 50%,rgba(21,19,43,.8) 63%,#15132B 72%),
+  linear-gradient(180deg,rgba(21,19,43,.3) 0%,rgba(21,19,43,0) 14%,rgba(21,19,43,0) 46%,rgba(21,19,43,.85) 59%,#15132B 65%),
   linear-gradient(115deg,rgba(123,91,214,.35) 0%,rgba(255,79,216,.12) 60%,rgba(62,230,224,.08) 100%),
-  url(assets/cover-season.jpg) center top/100% auto no-repeat,#15132B!important;min-height:28rem}
+  url(assets/cover-season.jpg) center top/100% auto no-repeat,#15132B!important;min-height:25rem}
+/* Cover is one big tap target */
+.home-cover{cursor:pointer;transition:transform .15s ease}
+.home-cover:active{transform:scale(.985)}
+.home-cover:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.home-cover-arrow{position:absolute;top:.75rem;right:.9rem;display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;
+  background:rgba(21,19,43,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--pink);font-size:1.3rem;line-height:1;z-index:2}
