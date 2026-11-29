@@ -18,6 +18,7 @@ const statusNode = document.querySelector("#status");
 const clubLoginInput = document.querySelector("#club-login");
 const saveLoginButton = document.querySelector("#save-login-button");
 const homeView = document.querySelector("#home-view");
+const storyView = document.querySelector("#story-view");
 const leagueView = document.querySelector("#league-view");
 const liveView = document.querySelector("#live-view");
 const clubView = document.querySelector("#club-view");
@@ -59,7 +60,7 @@ const leagueShareCodeButton = document.querySelector("#league-share-code-button"
 const seriesFormatButtons = document.querySelectorAll("[data-series-format]");
 const faceitHubBanner = document.querySelector("#faceit-hub-banner");
 
-const ALL_VIEWS = [homeView, clubView, leagueView, liveView];
+const ALL_VIEWS = [homeView, storyView, clubView, leagueView, liveView];
 state.activeView = homeView;
 
 function setStatus(msg) { statusNode.textContent = msg || ""; }
@@ -97,7 +98,8 @@ function showView(view, options = {}) {
   state.activeView = view;
   ALL_VIEWS.forEach(v => v && v.classList.toggle("is-active", v === view));
   const group = groupOf(view);
-  state.lastInGroup[group.key] = view;
+  if (view !== storyView) state.lastInGroup[group.key] = view;  // the Home tab always returns to the home screen
+  if (tg?.BackButton) { if (view === storyView) tg.BackButton.show(); else tg.BackButton.hide(); }
   document.body.dataset.section = group.key;
   document.querySelectorAll(".bottom-nav .nav-btn").forEach(b => b.classList.toggle("is-current", b.dataset.group === group.key));
   renderSubnav(group, view);
@@ -275,9 +277,6 @@ function renderHomeSeries() {
   const [y, mo, d] = (season?.starts || "").split("-");
   date.hidden = !(beforeStart && d);
   date.textContent = d ? `Старт · ${d}.${mo}.${y}` : "";
-  const text = document.querySelector("#home-season-text");
-  text.hidden = !season?.text;
-  text.textContent = season?.text || "";
   let count;
   if (beforeStart) {
     const days = Math.floor((startsAt - Date.now()) / 86400000);
@@ -285,6 +284,19 @@ function renderHomeSeries() {
   } else count = countdownText(state.nextBracketAt);
   document.querySelector("#home-countdown").textContent = count || "—";
   document.querySelector("#home-countdown-label").textContent = beforeStart ? "до старта" : "до сетки";
+  renderStory(season, d ? `${d}.${mo}.${y}` : "", count, beforeStart);
+}
+// Full season news, opened by tapping the home cover.
+function renderStory(season, date, count, beforeStart) {
+  document.querySelector("#story-title").textContent = season?.title || "";
+  document.querySelector("#story-date").textContent = date || "—";
+  document.querySelector("#story-count").textContent = count || "—";
+  document.querySelector("#story-count-label").textContent = beforeStart ? "до старта" : "до сетки";
+  const lead = document.querySelector("#story-lead");
+  lead.hidden = !season?.text;
+  lead.textContent = season?.text || "";
+  document.querySelector("#story-details").innerHTML = (season?.details || []).map(t => `<li>${escapeHtml(t)}</li>`).join("");
+  document.querySelector("#story-cta").textContent = leagueNextButton?.hidden ? "Открыть турниры" : (leagueNextButton?.dataset.label || "Начать регистрацию");
 }
 // News feed: newest first, three on the home screen.
 function renderHomeNews(news) {
@@ -907,16 +919,21 @@ homeView?.addEventListener("click", e => {
   else { showView(leagueView); showLeagueSection("overview"); }
   tg?.HapticFeedback?.selectionChanged();
 });
-// The whole season cover is tappable: it does the same as the next-step button in Турниры
-// (registration for a newcomer, the team's next step for a captain).
+// Next step in Турниры (registration for a newcomer, the team's next step for a captain).
+// The home cover opens the season story; its button leads here.
 function goHomeStep() {
   showView(leagueView);
   if (leagueNextButton && !leagueNextButton.hidden) leagueNextButton.click(); else showLeagueSection("overview");
   tg?.HapticFeedback?.selectionChanged();
 }
 const homeCover = document.querySelector("#home-cover");
-homeCover?.addEventListener("click", goHomeStep);
-homeCover?.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goHomeStep(); } });
+const openStory = () => { showView(storyView); tg?.HapticFeedback?.selectionChanged(); };
+homeCover?.addEventListener("click", openStory);
+homeCover?.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openStory(); } });
+document.querySelector("#story-cta")?.addEventListener("click", goHomeStep);
+const closeStory = () => showView(homeView);
+document.querySelector("#story-back")?.addEventListener("click", closeStory);
+tg?.BackButton?.onClick(() => { if (state.activeView === storyView) closeStory(); });
 liveTab5x5?.addEventListener("click", () => switchLiveFormat("5x5"));
 liveTab2x2?.addEventListener("click", () => switchLiveFormat("2x2"));
 liveContent?.addEventListener("click", e => {

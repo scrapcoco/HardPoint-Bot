@@ -1463,8 +1463,9 @@ def _season_payload(info: Dict[str, object]) -> Optional[Dict[str, object]]:
         starts_at = utc_iso(day.replace(tzinfo=SNAPSHOT_TZ))
     except ValueError:
         pass
+    details = [_text(d) for d in season.get("details", []) or [] if _text(d)]
     return {"title": _text(season.get("title")), "text": _text(season.get("text")),
-            "starts": _text(season.get("starts")), "startsAt": starts_at}
+            "starts": _text(season.get("starts")), "startsAt": starts_at, "details": details}
 
 
 def _news_payload(info: Dict[str, object], limit: int = 5) -> List[Dict[str, str]]:

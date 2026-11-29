@@ -74,10 +74,18 @@
   ],
 
   "season": {
-    "_help": "Главная новость на главной. starts — дата старта ГГГГ-ММ-ДД: до неё на главной идёт отсчёт дней, после — время до следующей сетки.",
+    "_help": "Главная новость на главной и её страница. details — пункты на странице новости. starts — дата старта ГГГГ-ММ-ДД: до неё на главной идёт отсчёт дней, после — время до следующей сетки.",
     "title": "Season 1",
     "starts": "2027-01-10",
-    "text": "Новый сезон еженедельных турниров по CS2 · 5×5 и 2×2"
+    "text": "Новый сезон еженедельных турниров по CS2 · 5×5 и 2×2",
+    "details": [
+      "Два формата: команды 5×5 и 2×2.",
+      "Матчи играются на FACEIT.",
+      "Новая сетка формируется каждый понедельник в 04:00.",
+      "Капитан подаёт заявку прямо в боте и зовёт игроков по коду команды.",
+      "Счёт засчитывается, когда его подтвердят оба капитана.",
+      "Результаты и рейтинг — во вкладках LIVE и «Таблица»."
+    ]
   },
 
   "news": [
@@ -97,6 +105,12 @@
     "PL, RU, EN — переключатель в шапке": { "pl": "PL, RU, EN — przełącznik w nagłówku", "en": "PL, RU, EN — switch in the header" },
     "Сетка каждый понедельник в 04:00": { "pl": "Drabinka w każdy poniedziałek o 04:00", "en": "New bracket every Monday at 04:00" },
     "Результаты — во вкладке LIVE": { "pl": "Wyniki — w zakładce LIVE", "en": "Results — in the LIVE tab" },
+    "Два формата: команды 5×5 и 2×2.": { "pl": "Dwa formaty: drużyny 5×5 i 2×2.", "en": "Two formats: 5×5 and 2×2 teams." },
+    "Матчи играются на FACEIT.": { "pl": "Mecze rozgrywane są na FACEIT.", "en": "Matches are played on FACEIT." },
+    "Новая сетка формируется каждый понедельник в 04:00.": { "pl": "Nowa drabinka powstaje w każdy poniedziałek o 04:00.", "en": "A new bracket is generated every Monday at 04:00." },
+    "Капитан подаёт заявку прямо в боте и зовёт игроков по коду команды.": { "pl": "Kapitan zgłasza drużynę w bocie i zaprasza graczy kodem drużyny.", "en": "The captain signs up in the bot and invites players with the team code." },
+    "Счёт засчитывается, когда его подтвердят оба капитана.": { "pl": "Wynik liczy się, gdy potwierdzą go obaj kapitanowie.", "en": "A score counts once both captains confirm it." },
+    "Результаты и рейтинг — во вкладках LIVE и «Таблица».": { "pl": "Wyniki i ranking — w zakładkach LIVE i „Tabela”.", "en": "Results and rankings are in the LIVE and Standings tabs." },
     "Black Friday": { "pl": "Black Friday", "en": "Black Friday" },
     "весь день без лимита на PC — 69 zł вместо 131 zł (до 29.11)": { "pl": "cały dzień bez limitu na PC — 69 zł zamiast 131 zł (do 29.11)", "en": "all day unlimited on PC — 69 zł instead of 131 zł (until 29.11)" }
   },

@@ -795,3 +795,39 @@ button.news-item:active{background:rgba(255,255,255,.05)}
 .home-cover:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
 .home-cover-arrow{position:absolute;top:.75rem;right:.9rem;display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;
   background:rgba(21,19,43,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--pink);font-size:1.3rem;line-height:1;z-index:2}
+
+/* ── Compact cover: no description, date + countdown in one row ── */
+.home-cover.ed-cover{min-height:17.5rem!important;background:
+  linear-gradient(180deg,rgba(21,19,43,.3) 0%,rgba(21,19,43,0) 16%,rgba(21,19,43,0) 40%,rgba(21,19,43,.85) 70%,#15132B 88%),
+  linear-gradient(115deg,rgba(123,91,214,.35) 0%,rgba(255,79,216,.12) 60%,rgba(62,230,224,.08) 100%),
+  url(assets/cover-season.jpg) center 35%/cover no-repeat,#15132B!important}
+.home-cover-title b{font-size:2.6rem}
+.home-cover-row{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:.3rem}
+.home-cover-row .home-cover-date{margin:0}
+.home-cover-row .home-cover-count{margin:0}
+.home-cover-row .home-cover-count strong{font-size:1.55rem}
+
+/* ── Story page (season news) ── */
+.story-back{display:inline-flex;align-items:center;gap:.3rem;margin:.4rem 0 .6rem;padding:.35rem .7rem .35rem .5rem;border:1px solid rgba(255,255,255,.14);border-radius:999px;
+  background:rgba(44,39,87,.45);color:var(--ink);font:inherit;font-size:.82rem;font-weight:800;cursor:pointer}
+.story-back span{color:var(--pink);font-size:1.2rem;line-height:.8}
+.story{display:flex;flex-direction:column;gap:.85rem;padding-bottom:1rem}
+.story-cover{display:flex;flex-direction:column;justify-content:flex-end;gap:.5rem;min-height:15rem;padding:1rem;border-radius:1.25rem;border:1px solid rgba(255,79,216,.4);
+  background:linear-gradient(180deg,rgba(21,19,43,.2) 0%,rgba(21,19,43,0) 35%,rgba(21,19,43,.9) 85%),
+  linear-gradient(115deg,rgba(123,91,214,.35),rgba(255,79,216,.12)),url(assets/cover-season.jpg) center 30%/cover no-repeat,#15132B}
+.story-cover .news-tag{align-self:flex-start;background:rgba(21,19,43,.65);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.story-facts{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.story-facts > div{display:flex;flex-direction:column;gap:.15rem;padding:.75rem .9rem;border-radius:1rem;background:rgba(44,39,87,.45);border:1px solid rgba(255,255,255,.12)}
+.story-facts small{color:var(--muted);font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+.story-facts strong{font-family:Oswald,Montserrat,sans-serif;font-size:1.45rem;line-height:1.1;color:var(--ink)}
+.story-facts > div:last-child strong{color:var(--cyan)}
+.story-lead{margin:0;font-size:1rem;font-weight:700;line-height:1.4}
+.story-lead[hidden]{display:none}
+.story-details{display:flex;flex-direction:column;gap:.55rem;margin:0;padding:0;list-style:none}
+.story-details li{position:relative;padding-left:1.2rem;color:var(--soft);font-size:.9rem;font-weight:600;line-height:1.4}
+.story-details li::before{content:"";position:absolute;left:.2rem;top:.5rem;width:.45rem;height:.45rem;border-radius:2px;background:var(--pink);transform:rotate(45deg)}
+.story-cta{width:100%;min-height:3rem;margin-top:.3rem;font-size:.95rem}
+.home-cover-row .home-cover-date{white-space:nowrap;font-size:.82rem;padding:.25rem .5rem;flex:0 0 auto}
+.home-cover-row .home-cover-count{white-space:nowrap;min-width:0;gap:.35rem}
+.home-cover-row .home-cover-count strong{font-size:1.35rem}
+.home-cover-row .home-cover-count small{font-size:.74rem}
