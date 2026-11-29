@@ -8,163 +8,96 @@
     <link rel="stylesheet" href="/styles_faceit.css?v=48">
     <link rel="stylesheet" href="/styles_missions_clans.css?v=48">
     <link rel="stylesheet" href="/styles_dropdown_fix.css?v=48">
-    <link rel="stylesheet" href="/styles_twitch.css?v=48">
     <link rel="stylesheet" href="/styles_start_warning.css?v=48">
     <link rel="stylesheet" href="/styles_club.css?v=52">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Montserrat:wght@500;700;800&display=swap">
+    <link rel="stylesheet" href="/styles_theme.css?v=50">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
   </head>
   <body>
-    <canvas id="arena" aria-hidden="true"></canvas>
-
-    <div id="profile-dropdown" class="profile-dropdown" aria-hidden="true">
-      <button id="dropdown-profile-button" type="button">◉ Мой профиль</button>
-      <button id="profile-invites-button" type="button">📨 Инвайты</button>
-      <button id="profile-missions-button" type="button">🎯 Миссии</button>
-      <button id="profile-clans-button" type="button">⚔️ Кланы <span id="profile-clan-badge" class="clan-dropdown-badge">→</span></button>
-      <button id="dropdown-settings-button" type="button">⚙️ Настройки</button>
-    </div>
 
     <main class="app-shell">
 
       <header class="brand-row">
         <div class="brand-lockup">
-          <button id="back-button" class="back-button" type="button" aria-label="Назад">←</button>
-          <div class="hp-mark" aria-hidden="true">HP</div>
+          <img class="hp-logo" src="/assets/hardpoint-logo-glow-192.png" alt="HardPoint" width="52" height="48">
           <div class="brand-title">
             <p class="eyebrow">Szczecin · E-sport Hub</p>
             <h1>HardPoint</h1>
           </div>
         </div>
         <div class="brand-actions">
-          <button id="header-coins" class="coin-pill" type="button">🪙 <span id="header-coin-balance">0</span></button>
+          <div id="lang-switch" class="lang-switch" role="group" aria-label="Język · Язык · Language" data-no-i18n>
+            <button type="button" data-lang="pl">PL</button><button type="button" data-lang="ru">RU</button><button type="button" data-lang="en">EN</button>
+          </div>
         </div>
       </header>
+      <nav id="subnav" class="subnav" aria-label="Подразделы" hidden></nav>
 
       <!-- HOME VIEW -->
       <div id="home-view" class="app-view is-active">
-        <section class="welcome-panel">
-          <button id="home-avatar-button" class="user-avatar" type="button" aria-label="Открыть профиль">HP</button>
-          <div class="welcome-copy">
-            <p>Добро пожаловать 👋</p>
-            <strong id="home-username">@hardpoint</strong>
-          </div>
-          <button id="profile-menu-button" class="profile-pill" type="button" aria-expanded="false">◉ Профиль ▾</button>
-        </section>
-        <button id="home-club-card" class="club-strip" type="button">
-          <span id="home-club-status" class="club-status-dot"></span>
-          <span class="club-strip-copy"><strong id="home-club-title">Клуб HardPoint</strong><small id="home-club-sub">Цены, часы работы, адрес</small></span>
-          <span class="club-strip-cta">Цены ›</span>
-        </button>
-        <section class="quick-panel">
-          <button id="home-missions-card" class="quick-missions-big" type="button">
-            <div class="qmb-left">
-              <p class="qmb-label">🎯 Миссии</p>
-              <p class="qmb-title">Забери монеты сегодня</p>
-              <div class="qmb-progress"><div class="qmb-progress-fill" id="home-missions-progress"></div></div>
-              <p class="qmb-reward" id="home-missions-reward">Daily Reward ждёт</p>
-            </div>
-            <div class="qmb-icon">🪙</div>
+        <!-- Magazine home: promo line, cover story (season), news, club -->
+        <div class="bento">
+          <button id="home-promo-strip" class="bento-cell promo-strip is-now" type="button" data-go="club" hidden>
+            <span class="promo-strip-dot" aria-hidden="true"></span>
+            <b id="home-promo-title" class="promo-strip-title"></b>
+            <span class="promo-strip-text"><span id="home-promo-when">сейчас</span><span class="promo-strip-sep" aria-hidden="true"> · </span><span id="home-promo-price"></span></span>
+            <span class="promo-strip-arrow" aria-hidden="true">›</span>
           </button>
-          <button id="home-series-card" class="quick-card quick-series" type="button"><span>🏆</span><strong>Series CS2</strong><small>Следующий турнир</small></button>
-          <button id="home-live-card" class="quick-card quick-esport" type="button"><span>⚡</span><strong>Live</strong><small>Турнирная сетка</small></button>
-        </section>
-        <section class="twitch-player-section">
-          <div class="twitch-player-header">
-            <div class="twitch-player-label">
-              <span class="live-dot"></span>
-              <span>CS2 Maincast</span>
+          <!-- Cover story: the season announcement -->
+          <section class="bento-cell home-cover ed-cover ed-night">
+            <span class="home-cover-kicker"><span class="live-dot"></span> Главная новость</span>
+            <h2 class="home-cover-title"><span>HardPoint Series</span><b id="home-season-title">Season 1</b></h2>
+            <p id="home-season-date" class="home-cover-date" hidden></p>
+            <p id="home-season-text" class="home-cover-text" hidden></p>
+            <div class="home-cover-count"><strong id="home-countdown">—</strong><small id="home-countdown-label">до сетки</small></div>
+            <div class="home-cover-actions">
+              <button id="home-step-button" class="home-btn is-main" type="button">Подать заявку</button>
+              <button class="home-btn" type="button" data-go="tournaments">Подробнее</button>
             </div>
-            <a href="https://www.twitch.tv/cs2_maincast" target="_blank" class="twitch-open-btn">Открыть ↗</a>
-          </div>
-          <div class="twitch-player-wrap">
-            <iframe
-              src="https://player.twitch.tv/?channel=cs2_maincast&parent=bot.hardpointcyber.club&muted=false"
-              allowfullscreen
-              allow="autoplay; fullscreen"
-              class="twitch-iframe"
-              loading="lazy"
-            ></iframe>
-          </div>
-        </section>
-      </div>
-
-      <!-- PROFILE VIEW -->
-      <div id="profile-view" class="app-view">
-        <section class="profile-summary-panel">
-          <div class="profile-summary-head"><div><p class="label">Личный центр</p><h2>Профиль HardPoint</h2></div><img src="/assets/hardpoint-logo.png" alt="HardPoint"></div>
-        </section>
-        <section class="profile-panel">
-          <div class="section-title"><p class="label">Профиль</p><h2>Логин в клубе</h2></div>
-          <div class="login-form">
-            <input id="club-login" type="text" maxlength="40" autocomplete="off" placeholder="Введите логин" aria-label="Логин в клубе">
-            <button id="save-login-button" type="button">Сохранить</button>
-          </div>
-          <p class="panel-note">Этот логин нужен только для начисления наград.</p>
-        </section>
-        <section class="profile-empty-panel">
-          <p class="label">Ранги</p>
-          <div class="rank-list">
-            <span>🥉 Recruit — 0</span><span>🥈 Rookie — 10</span><span>🥇 Grinder — 20</span>
-            <span>💠 Veteran — 30</span><span>🔥 Elite — 40</span><span>👑 Legend — 50</span>
-          </div>
-        </section>
-      </div>
-
-      <!-- INVITES VIEW -->
-      <div id="invites-view" class="app-view">
-        <section class="rank-panel home-rank-panel" style="margin-top:.65rem">
-          <div class="rank-head">
-            <div class="rank-info"><p class="label">Текущий ранг</p><h2 id="rank-title">🥉 Recruit</h2></div>
-            <strong id="rank-score">0</strong>
-          </div>
-          <div class="rank-meter"><span id="rank-meter-fill"></span></div>
-          <p class="panel-note" id="rank-next">До следующего ранга: 10</p>
-          <p class="panel-note" id="coin-note">За каждого приглашённого друга: 20 монет.</p>
-          <div class="rank-stats">
-            <button type="button"><span>📨 Инвайтов</span><strong id="rank-invites">0</strong></button>
-            <button type="button"><span>🪙 Монет</span><strong id="rank-coins">0</strong></button>
-            <button type="button"><span>🚪 Посещений</span><strong id="rank-visits">0</strong></button>
-          </div>
-        </section>
-        <section class="rank-hint-panel">
-          <span>💡 Следующий шаг</span>
-          <strong id="rank-hint-text">Пригласи друзей и прокачай ранг.</strong>
-        </section>
-        <section class="profile-streak home-streak">
-          <div class="profile-streak-head"><span>🔥 Серия входов</span><strong><span id="profile-streak-days">0</span>/30</strong></div>
-          <div class="streak-track">
-            <span id="profile-streak-fill" class="streak-fill"></span>
-            <span class="streak-marker" data-day="3" style="left:10%"><i>🔥</i><b>3</b></span>
-            <span class="streak-marker" data-day="7" style="left:23.333%"><i>🔥</i><b>7</b></span>
-            <span class="streak-marker" data-day="14" style="left:46.666%"><i>🔥</i><b>14</b></span>
-            <span class="streak-marker" data-day="30" style="left:100%"><i>🔥</i><b>30</b></span>
-          </div>
-          <div class="streak-rewards"><span>+50</span><span>+150</span><span>+300</span><span>+500</span></div>
-        </section>
-        <section class="awards-panel">
-          <div class="section-title"><p class="label">Награды</p><h2>Призы недели</h2></div>
-          <div class="awards-grid">
-            <div class="award-card"><strong>1 место</strong><span>8 часов игры</span></div>
-            <div class="award-card"><strong>2 место</strong><span>5 часов игры</span></div>
-            <div class="award-card"><strong>3 место</strong><span>3 часа игры</span></div>
-          </div>
-        </section>
-        <section class="link-panel">
-          <p class="label">Персональная ссылка</p>
-          <div class="invite-box" id="invite-link">Загрузка...</div>
-          <div class="actions">
-            <button id="copy-button" type="button">Скопировать</button>
-            <button id="share-button" type="button">Поделиться</button>
-          </div>
-        </section>
-        <section class="top-panel">
-          <div class="section-title"><p class="label">Таблица</p><h2 id="top-title">Топ недели</h2></div>
-          <div class="tabs" role="tablist">
-            <button id="weekly-tab" class="tab-button is-active" type="button" aria-selected="true">Неделя</button>
-            <button id="all-time-tab" class="tab-button" type="button" aria-selected="false">За всё время</button>
-          </div>
-          <ol id="top-list" class="top-list"><li>Загрузка...</li></ol>
-        </section>
+          </section>
+          <!-- News feed (club_info.json → "news") -->
+          <section id="home-news-block" class="home-news" hidden>
+            <h3 class="home-section-label">Новости</h3>
+            <div id="home-news" class="home-news-list"></div>
+          </section>
+          <h3 class="home-section-label">Клуб</h3>
+          <section class="bento-cell bento-club">
+            <!-- Placeholder art: retro sunset + palms (to be replaced with a real club illustration) -->
+            <svg class="bento-art" viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <linearGradient id="artSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1f5c"/><stop offset=".45" stop-color="#7B5BD6"/><stop offset=".75" stop-color="#F27BA8"/><stop offset="1" stop-color="#F6A97A"/></linearGradient>
+                <linearGradient id="artSun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE3B8"/><stop offset="1" stop-color="#FF4FD8"/></linearGradient>
+                <linearGradient id="artFade" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="#15132B" stop-opacity="0"/><stop offset="1" stop-color="#15132B" stop-opacity=".92"/></linearGradient>
+              </defs>
+              <rect width="360" height="200" fill="url(#artSky)"/>
+              <circle cx="250" cy="125" r="58" fill="url(#artSun)"/>
+              <g fill="#2a1f5c"><rect x="185" y="122" width="130" height="5"/><rect x="185" y="134" width="130" height="7"/><rect x="185" y="148" width="130" height="9"/></g>
+              <g fill="#1E1B3A">
+                <rect x="0" y="150" width="360" height="50"/>
+                <rect x="20" y="118" width="26" height="40"/><rect x="50" y="100" width="18" height="58"/><rect x="72" y="126" width="30" height="32"/><rect x="292" y="112" width="22" height="46"/><rect x="318" y="96" width="16" height="62"/>
+                <path d="M118 158 Q122 110 128 72 l3 0 Q126 112 124 158z"/>
+                <path d="M129 74 q-26 -6 -40 10 q18 -8 40 -6z M129 74 q-10 -24 -32 -26 q16 10 30 28z M129 74 q8 -26 30 -30 q-18 12 -28 32z M129 74 q28 -4 40 12 q-18 -8 -40 -8z"/>
+                <path d="M332 158 Q336 124 342 96 l3 0 Q340 126 338 158z"/>
+                <path d="M343 98 q-22 -4 -34 8 q16 -6 34 -4z M343 98 q-6 -20 -26 -22 q14 8 24 24z M343 98 q22 -2 32 10 q-14 -6 -32 -6z"/>
+              </g>
+              <g stroke="#3EE6E0" stroke-width="1.5" opacity=".7"><line x1="0" y1="166" x2="360" y2="166"/><line x1="0" y1="180" x2="360" y2="180"/></g>
+              <rect width="360" height="200" fill="url(#artFade)"/>
+            </svg>
+            <span id="home-open-pill" class="home-open-pill">Клуб HardPoint</span>
+            <strong class="bento-club-name">HardPoint</strong>
+            <p id="home-address" class="bento-address"></p>
+          </section>
+          <button id="home-route" class="bento-cell bento-action" type="button">
+            <svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+            <span>Маршрут</span>
+          </button>
+          <button id="home-call" class="bento-cell bento-action" type="button">
+            <svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
+            <span>Позвонить</span>
+          </button>
+        </div>
       </div>
 
       <!-- LEAGUE VIEW -->
@@ -192,191 +125,208 @@
             <strong id="league-xp">0 XP</strong>
           </article>
           <div id="league-overview-section" class="league-section is-active">
-            <article class="league-card league-next-card">
-              <div>
-                <p class="label">Следующий шаг</p>
-                <h2 id="league-next-title">Выбери действие</h2>
-                <p id="league-next-note" class="panel-note">Укажи FACEIT nickname, вступи по коду или создай команду.</p>
+            <article class="series-top-card">
+              <div class="series-top-head ed-cover ed-night">
+                <div><p class="label">HardPoint Series</p><h2>Season 1 · CS2</h2></div>
+                <span class="series-top-chip"><span class="live-dot"></span>Набор открыт</span>
               </div>
-              <button id="league-next-button" type="button">Начать</button>
-              <div hidden>
-                <button id="league-action-join" type="button">Вступить</button>
-                <button id="league-action-create" type="button">Создать</button>
-                <button id="league-action-table" type="button">Таблица</button>
+              <div class="series-top-step">
+                <p class="series-top-step-label">Твой следующий шаг</p>
+                <h3 id="league-next-title">Выбери действие</h3>
+                <p id="league-next-note">Укажи FACEIT nickname, вступи по коду или создай команду.</p>
+                <button id="league-next-button" type="button">Начать</button>
               </div>
             </article>
-            <article id="faceit-hub-banner" class="league-card faceit-hub-card" hidden>
-              <div><p class="label">Платформа</p><h3>🎮 Матчи через FACEIT</h3><p class="panel-note">Все матчи турнира проходят в HardPoint Hub с античитом.</p></div>
-              <a id="faceit-hub-link" href="#" target="_blank" class="faceit-hub-button">Открыть Hub</a>
-            </article>
-            <div class="series-format-grid">
-              <button class="series-format-card series-format-card-5" type="button" data-series-format="5x5"><span class="format-prize">8ч 🎮</span><small>CS2 · 5×5 · Регистрация открыта</small><strong>Full Squad<br>Challenge</strong><em>👥 5 игроков · BO1</em><i><b style="width:38%"></b></i><span class="format-action">🎯 Зарегистрироваться</span></button>
-              <button class="series-format-card series-format-card-2" type="button" data-series-format="2x2"><span class="format-prize">4ч 🎮</span><small>CS2 · 2×2 · Регистрация открыта</small><strong>Duo<br>Strike</strong><em>👥 2 игрока · BO1</em><i><b style="width:25%"></b></i><span class="format-action">🎯 Зарегистрироваться</span></button>
+
+            <div id="league-my-team-block">
+              <p class="home-group-label">Моя команда</p>
+              <div id="league-my-team" class="home-group"></div>
             </div>
-            <article class="league-card"><p class="label">Моя команда</p><div id="league-my-team" class="league-list compact"></div></article>
-            <article class="league-card"><p class="label">Открытые серии</p><div id="league-seasons" class="league-pill-list"></div></article>
+
+            <p class="home-group-label">Форматы</p>
+            <div class="home-group">
+              <button class="home-row" type="button" data-color="pink" data-series-format="5x5"><span class="home-row-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5a6 6 0 0 1 12 0"/><path d="M15.5 5.6a3.2 3.2 0 0 1 0 5.8M18 14a6 6 0 0 1 3 5.5"/></svg></span><span class="home-row-text"><strong>Full Squad Challenge · 5×5</strong><small data-format-sub="5x5">5 игроков · приз 8 ч игры</small></span><span class="home-row-arrow" aria-hidden="true">›</span></button>
+              <button class="home-row" type="button" data-color="pink" data-series-format="2x2"><span class="home-row-icon"><svg viewBox="0 0 24 24"><circle cx="8" cy="8.5" r="3"/><circle cx="16" cy="8.5" r="3"/><path d="M2.5 19.5a5.5 5.5 0 0 1 11 0M10.5 19.5a5.5 5.5 0 0 1 11 0"/></svg></span><span class="home-row-text"><strong>Duo Strike · 2×2</strong><small data-format-sub="2x2">2 игрока · приз 4 ч игры</small></span><span class="home-row-arrow" aria-hidden="true">›</span></button>
+            </div>
+
+            <p class="home-group-label">Как проходит турнир</p>
+            <div class="home-group">
+              <div class="home-row how-row"><span class="how-num">1</span><span class="home-row-text"><strong>Команда и запись — до воскресенья 23:59</strong><small>Собери состав, капитан записывает команду на турнир недели</small></span></div>
+              <div class="home-row how-row"><span class="how-num">2</span><span class="home-row-text"><strong>Сетка — в понедельник в 04:00</strong><small>Бот сам составит пары, нужно минимум 4 команды</small></span></div>
+              <div class="home-row how-row"><span class="how-num">3</span><span class="home-row-text"><strong>Матчи на FACEIT</strong><small>Один матч до победы (BO1), оба капитана вносят счёт</small></span></div>
+              <div class="home-row how-row"><span class="how-num">4</span><span class="home-row-text"><strong>Призы</strong><small>Победители получают часы игры в клубе</small></span></div>
+              <button id="faceit-hub-banner" class="home-row" type="button" data-color="cyan" hidden><span class="home-row-icon"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span class="home-row-text"><strong>HardPoint Hub на FACEIT</strong><small>Вступи заранее — здесь проходят матчи</small></span><span class="home-row-arrow" aria-hidden="true">›</span></button>
+            </div>
           </div>
+          <!-- REGISTRATION: one step per screen -->
           <div id="league-register-section" class="league-section">
-            <article class="series-wizard-head"><button id="series-back-to-formats" type="button">‹</button><div><p class="label">Регистрация</p><h2 id="series-selected-title">Full Squad Challenge</h2><span id="series-selected-badge">🛡️ 5×5 · Формат выбран</span></div></article>
-            <div class="series-step-pips"><span class="is-active"></span><span></span><span></span></div>
-            <article class="league-card"><div class="section-title compact-title"><p class="label">Шаг 1</p><h2>FACEIT аккаунт</h2></div><p class="panel-note">Укажи свой FACEIT nickname.</p><div class="league-form"><input id="league-register-faceit" type="text" maxlength="40" placeholder="FACEIT nickname" autocomplete="off" spellcheck="false"><p id="faceit-verify-status" class="panel-note"></p><button id="league-register-button" type="button">Сохранить</button></div></article>
-            <article id="league-join-card" class="league-card"><div class="section-title compact-title"><p class="label">Шаг 2</p><h2>Способ участия</h2></div><p class="panel-note">Есть код капитана — введи его.</p><div id="league-join-form" class="league-form"><input id="league-join-code" type="text" maxlength="9" placeholder="HL-XXXXXX" autocomplete="off"><button id="league-join-button" type="button">🔗 Вступить по коду</button></div><p id="league-join-note" class="panel-note">Сначала укажи FACEIT nickname.</p></article>
+            <article class="series-wizard-head ed-cover ed-night"><button id="wizard-back" type="button" aria-label="Назад">‹</button><div><p id="wizard-step-label" class="label">Шаг 1 из 3</p><h2 id="wizard-title">FACEIT аккаунт</h2></div></article>
+            <div id="wizard-pips" class="series-step-pips"><span></span><span></span><span></span></div>
 
-            <!-- Создать команду -->
-            <article class="league-card">
-              <div class="section-title compact-title"><p class="label">Капитан</p><h2>Создать команду</h2></div>
-
-              <!-- ⚠️ Уведомление о /start -->
-              <div class="start-warning-banner">
-                <div class="start-warning-icon">⚠️</div>
-                <div class="start-warning-body">
-                  <p class="start-warning-title">Важно для капитанов</p>
-                  <p class="start-warning-text">Чтобы получать уведомления о матчах — напиши <strong>/start</strong> боту. Иначе бот не сможет написать тебе в личку.</p>
-                  <button id="open-bot-start" type="button" class="start-warning-btn">Написать /start боту →</button>
-                </div>
-              </div>
-
+            <article class="league-card wizard-step" data-step="faceit">
+              <p class="wizard-lead">Матчи турнира проходят на FACEIT. Напиши свой ник там — мы проверим, что он существует.</p>
               <div class="league-form">
-                <div id="league-team-format-wrap" class="league-format-wrap">
-                  <select id="league-team-format" aria-label="Формат CS2">
-                    <option value="">Выбери формат</option>
-                    <option value="5x5">5×5</option>
-                    <option value="2x2">2×2</option>
-                  </select>
-                </div>
-                <input id="league-team-name" type="text" maxlength="40" placeholder="Название команды">
-                <button id="league-create-team-button" type="button">✅ Подать заявку</button>
+                <label class="ed-field"><span class="ed-field-top"><span>Ник на FACEIT</span><span class="ed-field-count" data-count-for="league-register-faceit">0/40</span></span><span class="ed-field-row"><span class="ed-field-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><input id="league-register-faceit" type="text" maxlength="40" placeholder="твой_ник" autocomplete="off" spellcheck="false" enterkeyhint="next"></span></label>
+                <p id="faceit-verify-status" class="panel-note"></p>
+                <button id="league-register-button" type="button">Дальше →</button>
               </div>
-              <p class="panel-note">Команда попадёт на проверку админу.</p>
+            </article>
+
+            <div class="wizard-step" data-step="choice" hidden>
+              <div class="home-group wizard-choice">
+                <button class="home-row" type="button" data-color="pink" data-wizard-go="join">
+                  <span class="home-row-icon"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span>
+                  <span class="home-row-text"><strong>У меня есть код команды</strong><small>Капитан уже создал команду и дал код</small></span>
+                  <span class="home-row-arrow" aria-hidden="true">›</span>
+                </button>
+                <button class="home-row" type="button" data-color="peach" data-wizard-go="create">
+                  <span class="home-row-icon"><svg viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8 7.5 9.5 4.3-1.5 7.5-4.9 7.5-9.5V6z"/><path d="M12 9v6M9 12h6"/></svg></span>
+                  <span class="home-row-text"><strong>Создать свою команду</strong><small>Ты капитан: соберёшь состав сам</small></span>
+                  <span class="home-row-arrow" aria-hidden="true">›</span>
+                </button>
+              </div>
+              <p class="wizard-faceit-line">FACEIT: <strong id="wizard-faceit-name">—</strong> · <button id="wizard-change-faceit" type="button" class="wizard-link">изменить</button></p>
+            </div>
+
+            <article class="league-card wizard-step" data-step="join" hidden>
+              <p class="wizard-lead">Введи код, который дал капитан. Он выглядит так: <strong>HL-XXXXXX</strong></p>
+              <div class="league-form">
+                <label class="ed-field"><span class="ed-field-top"><span>Код команды</span><span class="ed-field-count" data-count-for="league-join-code">0/9</span></span><span class="ed-field-row"><span class="ed-field-icon"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/></svg></span><input id="league-join-code" type="text" maxlength="9" placeholder="HL-XXXXXX" autocomplete="off" autocapitalize="characters" enterkeyhint="go"></span></label>
+                <p id="league-join-note" class="panel-note"></p>
+                <button id="league-join-button" type="button">Вступить в команду</button>
+              </div>
+            </article>
+
+            <article class="league-card wizard-step" data-step="create" hidden>
+              <p class="wizard-sub">Формат</p>
+              <div class="wizard-formats">
+                <button class="wizard-format" type="button" data-format="5x5"><strong>5×5</strong><small>Full Squad · 5 игроков</small><em>приз 8 ч игры</em></button>
+                <button class="wizard-format" type="button" data-format="2x2"><strong>2×2</strong><small>Duo Strike · 2 игрока</small><em>приз 4 ч игры</em></button>
+              </div>
+              <div class="league-form">
+                <label class="ed-field"><span class="ed-field-top"><span>Название команды</span><span class="ed-field-count" data-count-for="league-team-name">0/40</span></span><span class="ed-field-row"><span class="ed-field-icon"><svg viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8 7.5 9.5 4.3-1.5 7.5-4.9 7.5-9.5V6z"/></svg></span><input id="league-team-name" type="text" maxlength="40" placeholder="HP Wolves" enterkeyhint="done"></span></label>
+                <p id="league-create-note" class="panel-note">Заявку проверит админ, после этого команда попадёт в сетку.</p>
+                <button id="league-create-team-button" type="button">Подать заявку</button>
+              </div>
+            </article>
+
+            <article class="league-card wizard-step wizard-done" data-step="done" hidden>
+              <div class="wizard-done-icon">✓</div>
+              <h2 id="wizard-done-title">Готово</h2>
+              <p id="wizard-done-note" class="wizard-lead"></p>
+              <div id="wizard-done-invite" class="wizard-invite" hidden>
+                <span>Код для игроков</span>
+                <strong id="wizard-done-code">HL-XXXXXX</strong>
+                <button id="wizard-share-button" type="button">Отправить код в Telegram</button>
+              </div>
+              <div id="wizard-done-start" class="start-warning-banner" hidden>
+                <div class="start-warning-body">
+                  <p class="start-warning-title">Включи уведомления о матчах</p>
+                  <p class="start-warning-text">Напиши <strong>/start</strong> боту, иначе он не сможет написать тебе, когда начнётся матч.</p>
+                  <button id="open-bot-start" type="button" class="start-warning-btn">Открыть бота →</button>
+                </div>
+              </div>
+              <button id="wizard-done-button" type="button" class="wizard-secondary">К турниру</button>
             </article>
           </div>
           <div id="league-table-section" class="league-section">
-            <article class="league-card"><div class="section-title compact-title"><p class="label">Команды</p><h2>Заявки и составы</h2></div><div id="league-teams-list" class="league-list"></div></article>
-            <article class="league-card"><div class="section-title compact-title"><p class="label">Таблица</p><h2>Рейтинг сезона</h2></div><div id="league-standings-tabs" class="league-standings-tabs"></div><div id="league-standings-meta" class="league-standings-meta"></div><ol id="league-standings-list" class="top-list"></ol></article>
+            <section class="table-cover ed-cover ed-night">
+              <div class="table-cover-top"><div id="league-standings-tabs" class="segment"></div></div>
+              <h2>Таблица</h2>
+              <p id="league-standings-meta">Рейтинг</p>
+            </section>
+            <div id="league-podium" class="podium" hidden></div>
+            <div id="league-standings-list" class="home-group"></div>
+            <p id="league-teams-label" class="home-group-label">Команды</p>
+            <div id="league-teams-list" class="home-group"></div>
           </div>
           <div id="league-admin-section" class="league-section">
-            <article id="league-admin-panel" class="league-card" hidden><div class="section-title compact-title"><p class="label">Админ</p><h2>Заявки команд</h2></div><div id="league-pending-list" class="league-list"></div></article>
-            <article id="league-admin-empty" class="league-card"><p class="label">Админ</p><p class="panel-note">Этот раздел виден только администратору.</p></article>
+            <div id="league-admin-panel" hidden>
+              <p class="home-group-label">Заявки команд на проверке</p>
+              <div id="league-pending-list" class="home-group"></div>
+            </div>
+            <div id="league-admin-empty" class="home-group"><div class="home-row"><span class="home-row-text"><strong>Раздел для администратора</strong><small>Здесь принимают заявки команд</small></span></div></div>
           </div>
           <div id="league-invite-sheet" class="league-invite-sheet" hidden>
-            <article class="league-invite-card"><button id="league-invite-close" class="sheet-close" type="button" aria-label="Закрыть">×</button><p class="label">Команда</p><h2>Пригласи игрока</h2><span>Код команды</span><strong id="league-invite-code">HL-XXXXXX</strong><button id="league-copy-code-button" type="button">Скопировать код</button><button id="league-share-code-button" type="button">Поделиться в Telegram</button></article>
+            <article class="league-invite-card team-sheet">
+              <button id="league-invite-close" class="sheet-close" type="button" aria-label="Закрыть">×</button>
+              <div class="team-sheet-head"><span id="team-sheet-logo" class="team-logo team-logo-lg"></span><div><p class="label">Команда</p><h2 id="team-sheet-name">Команда</h2></div></div>
+              <div id="team-sheet-logo-block" class="team-sheet-block">
+                <p class="wizard-sub">Логотип команды</p>
+                <p class="panel-note">Квадратная картинка PNG или JPG. Её увидят в таблице и в сетке.</p>
+                <div class="team-sheet-buttons">
+                  <label class="live-btn team-logo-pick">Загрузить<input id="team-logo-input" type="file" accept="image/png,image/jpeg,image/webp" hidden></label>
+                  <button id="team-logo-remove" class="live-btn is-ghost" type="button">Убрать</button>
+                </div>
+                <p id="team-logo-note" class="panel-note"></p>
+              </div>
+              <div id="team-sheet-invite-block" class="team-sheet-block">
+                <p class="wizard-sub">Пригласить игрока</p>
+                <strong id="league-invite-code">HL-XXXXXX</strong>
+                <div class="team-sheet-buttons">
+                  <button id="league-copy-code-button" class="live-btn is-ghost" type="button">Скопировать</button>
+                  <button id="league-share-code-button" class="live-btn" type="button">Отправить в Telegram</button>
+                </div>
+              </div>
+            </article>
           </div>
         </section>
       </div>
 
-      <!-- MISSIONS VIEW -->
-      <div id="missions-view" class="app-view">
-        <section class="missions-panel">
-          <div class="daily-reward-banner"><span class="daily-badge">🔥 Daily</span><h3>Ежедневная награда</h3><p>Заходи каждый день и получай монеты.</p><button id="daily-reward-button" type="button" class="daily-claim-btn">🪙 Забрать награду</button><p id="daily-reward-status" class="panel-note" style="margin-top:.5rem;padding:0"></p></div>
-          <div class="mission-cards-grid">
-            <div class="mission-mini-card"><span class="m-icon">📲</span><h4>Визит дня</h4><p class="m-reward">+5 HP Coins</p><button id="visit-reward-button" type="button" class="mission-go-btn">Забрать</button><p id="visit-reward-status" style="font-size:.65rem;color:var(--muted);margin-top:.35rem"></p></div>
-            <div class="mission-mini-card"><span class="m-icon">👥</span><h4>Пригласи друга</h4><p class="m-reward">+20 HP Coins</p><button type="button" class="mission-go-btn" onclick="showView(invitesView)">Пригласить →</button></div>
-          </div>
-          <div class="streak-gaming-card">
-            <div class="streak-gaming-header"><div><p class="label" style="color:var(--red)">🔥 Серия входов</p><h3><span id="mission-streak">0</span> дней подряд</h3></div><div class="streak-big-number" id="mission-streak-big">0</div></div>
-            <div class="streak-milestones-grid">
-              <div class="streak-milestone" data-streak="3"><div class="sm-days">3 дня</div><div class="sm-bonus">+50</div></div>
-              <div class="streak-milestone" data-streak="7"><div class="sm-days">7 дней</div><div class="sm-bonus">+150</div></div>
-              <div class="streak-milestone" data-streak="14"><div class="sm-days">14 дн.</div><div class="sm-bonus">+300</div></div>
-              <div class="streak-milestone" data-streak="30"><div class="sm-days">30 дн.</div><div class="sm-bonus">+500</div></div>
-            </div>
-          </div>
-          <div class="social-missions-section">
-            <p class="social-missions-label">Социальные миссии</p>
-            <div class="social-mission-new"><div class="social-mission-icon ig">📸</div><div class="social-mission-body"><h5>Instagram HardPoint</h5><p>+500 HP Coins</p></div><div class="social-mission-action"><a href="https://www.instagram.com/hardpoint_szczecin" target="_blank" rel="noreferrer" class="social-open-btn">Открыть</a><button id="instagram-reward-button" type="button" class="social-claim-btn">Отправить</button></div></div>
-            <p id="instagram-reward-status" class="panel-note" style="padding:0;margin-bottom:.5rem"></p>
-            <div class="social-mission-new"><div class="social-mission-icon dc">💬</div><div class="social-mission-body"><h5>Discord сервер</h5><p>+500 HP Coins</p></div><div class="social-mission-action"><a href="https://discord.gg/8zJUFdjA" target="_blank" rel="noreferrer" class="social-open-btn">Открыть</a><button id="discord-reward-button" type="button" class="social-claim-btn">Отправить</button></div></div>
-            <p id="discord-reward-status" class="panel-note" style="padding:0"></p>
-          </div>
-        </section>
-      </div>
-
-      <!-- CLANS VIEW -->
-      <div id="clans-view" class="app-view">
-        <section class="clans-panel">
-          <div id="clan-gate" class="clan-unlock-banner"><span class="clan-unlock-icon">⚔️</span><h3>Кланы HardPoint</h3><p>Объединяйся с игроками клуба, выполняй задания вместе и получай эксклюзивные награды</p><div class="clan-unlock-progress"><div class="clan-unlock-progress-fill" id="clan-gate-progress" style="width:0%"></div></div><div class="clan-progress-labels"><span id="clan-gate-count">0 / 10 приглашений</span><span>Rookie открывает кланы</span></div><button class="clan-invite-cta" onclick="showView(invitesView)">📨 Пригласить друзей</button></div>
-          <div class="clan-features-grid">
-            <div class="clan-feature-card"><span class="cf-icon">🏆</span><h5>Сундуки недели</h5><p>Зарабатывайте XP вместе</p></div>
-            <div class="clan-feature-card"><span class="cf-icon">⚡</span><h5>Daily Check-in</h5><p>+10 XP клану за каждый вход</p></div>
-            <div class="clan-feature-card"><span class="cf-icon">📊</span><h5>Рейтинг кланов</h5><p>Соревнуйтесь с другими</p></div>
-            <div class="clan-feature-card"><span class="cf-icon">🎁</span><h5>Награды</h5><p>Common, Rare, Epic</p></div>
-          </div>
-          <div id="clan-current" class="clan-current" hidden>
-            <article class="clan-card"><div class="clan-card-head"><div><p class="label">Мой клан</p><h3 id="clan-name">HardPoint</h3></div><strong id="clan-level">LVL 1</strong></div><div class="clan-stats"><div><span>Места</span><strong id="clan-slots">0/5</strong></div><div><span>Неделя</span><strong id="clan-weekly-xp">0 XP</strong></div><div><span>Месяц</span><strong id="clan-monthly-xp">0 XP</strong></div><div><span>Всего</span><strong id="clan-total-xp">0 XP</strong></div></div><div class="clan-level-track"><span id="clan-level-fill"></span></div><p class="panel-note" id="clan-next-level">До следующего уровня: 0 XP</p></article>
-            <article class="clan-card"><div class="clan-card-head"><div><p class="label">Клановые сундуки</p><h3 id="clan-chest-title">Нет сундука</h3></div><strong id="clan-chest-xp">0 XP</strong></div><div class="clan-chest-track"><span id="clan-chest-fill"></span><span class="clan-chest-marker" data-chest="common" style="left:14.28%"><b>Common</b><i>500/5</i></span><span class="clan-chest-marker" data-chest="rare" style="left:42.85%"><b>Rare</b><i>1500/20</i></span><span class="clan-chest-marker" data-chest="epic" style="left:100%"><b>Epic</b><i>3500/40</i></span></div><p class="panel-note" id="clan-chest-note">До Common: 500 XP.</p></article>
-            <article class="clan-card"><div class="clan-card-head"><div><p class="label">Активность</p><h3>Daily Check-in</h3></div><strong id="clan-daily-goal">0/3</strong></div><button id="clan-checkin-button" type="button">Отметиться за клан</button><p class="panel-note" id="clan-checkin-status">+10 Clan XP.</p></article>
-            <article class="clan-card"><div class="clan-card-head"><div><p class="label">Мой вклад</p><h3 id="clan-my-role">Участник</h3></div><strong id="clan-my-weekly">0 XP</strong></div><div class="clan-stats"><div><span>Всего</span><strong id="clan-my-total">0 XP</strong></div><div><span>Check-in</span><strong id="clan-my-checkins">0</strong></div><div><span>Сундук</span><strong id="clan-my-active">0 XP</strong></div></div></article>
-            <article class="clan-card"><div class="clan-card-head"><div><p class="label">Код клана</p><h3 id="clan-code">HP-0000</h3></div><button id="copy-clan-code-button" type="button">Копировать</button></div></article>
-            <article class="clan-card"><p class="label">Участники</p><ol id="clan-members-list" class="clan-list"></ol></article>
-          </div>
-          <div id="clan-join" class="clan-join">
-            <article class="clan-card"><p class="label">Создание</p><div class="clan-form"><input id="new-clan-name" type="text" maxlength="28" placeholder="Название клана"><label class="clan-checkbox"><input id="new-clan-public" type="checkbox" checked><span>Публичный</span></label><button id="create-clan-button" type="button">Создать клан</button></div><p class="panel-note" id="create-clan-note">Создание доступно с Legend.</p></article>
-            <article class="clan-card"><p class="label">Вступить по коду</p><div class="clan-form"><input id="join-clan-code" type="text" maxlength="8" placeholder="HP-7KQ2"><button id="join-clan-code-button" type="button">Вступить</button></div></article>
-            <article class="clan-card"><p class="label">Доступные кланы</p><div id="public-clans-list" class="public-clans-list"></div></article>
-          </div>
-          <div class="clan-top-widget"><div class="clan-top-widget-header"><h4>🏆 Топ кланов недели</h4><span>XP</span></div><div id="clan-top-list-widget"></div></div>
-          <section class="clan-card" style="margin-top:.65rem"><div class="section-title"><p class="label">Рейтинг</p><h2 id="clan-top-title">Топ кланов</h2></div><div class="tabs" role="tablist"><button id="clan-weekly-tab" class="tab-button is-active" type="button" aria-selected="true">Неделя</button><button id="clan-monthly-tab" class="tab-button" type="button" aria-selected="false">Месяц</button></div><ol id="clan-top-list" class="top-list"></ol></section>
-        </section>
-      </div>
-
-      <!-- LIVE VIEW -->
       <div id="live-view" class="app-view">
-        <section class="live-panel">
-          <div class="live-header"><div><p class="label"><span class="live-dot"></span> Лайв</p><h2>Турнирная сетка</h2></div><div class="live-format-tabs"><button id="live-tab-5x5" class="live-tab is-active" type="button">5×5</button><button id="live-tab-2x2" class="live-tab" type="button">2×2</button></div></div>
-          <div id="live-content"><div class="live-loading">Загрузка...</div></div>
+        <section class="live-cover ed-cover ed-night">
+          <div class="live-cover-top">
+            <span class="live-pill"><span class="live-dot"></span>LIVE</span>
+            <div class="segment" role="tablist"><button id="live-tab-5x5" class="is-current" type="button">5×5</button><button id="live-tab-2x2" type="button">2×2</button></div>
+          </div>
+          <h2 id="live-stage">Сетка</h2>
+          <p id="live-meta"></p>
         </section>
+        <div id="live-content"><div class="live-loading">Загрузка...</div></div>
       </div>
 
       <!-- CLUB VIEW -->
       <div id="club-view" class="app-view">
-        <section class="club-panel">
+        <section class="club-panel club-status-card ed-cover ed-sunset">
           <div class="club-head">
-            <div><p class="label">Клуб</p><h2 id="club-name">HardPoint</h2><p id="club-tagline" class="club-tagline"></p></div>
+            <div><h2 id="club-name">HardPoint</h2><p id="club-tagline" class="club-tagline"></p></div>
             <span id="club-open-badge" class="club-badge"></span>
           </div>
-          <div id="club-promos" class="club-promos"></div>
         </section>
-        <section class="club-panel">
-          <p class="label">Цены</p>
+
+        <p id="club-promos-label" class="home-group-label" hidden>Акции</p>
+        <div id="club-promos" class="promo-tickets" hidden></div>
+
+        <p class="home-group-label">Цены</p>
+        <div class="home-group club-prices-group">
           <div id="club-price-tabs" class="club-tabs" role="tablist"></div>
           <div id="club-price-list" class="club-price-list"><div class="live-loading">Загрузка...</div></div>
-        </section>
-        <section class="club-panel">
-          <p class="label">Часы работы</p>
-          <div id="club-hours" class="club-hours"></div>
-          <div id="club-contacts" class="club-contacts"></div>
-          <div id="club-actions" class="club-actions"></div>
-        </section>
-      </div>
+        </div>
 
-      <!-- ESPORT VIEW -->
-      <div id="esport-view" class="app-view">
-        <section class="esport-panel">
-          <div class="section-title"><p class="label">E-sport</p><h2>HardPoint teams</h2></div>
-          <button id="team-finals-button" class="team-button" type="button" aria-expanded="false">Team The Finals</button>
-          <div id="team-finals-panel" class="team-panel" aria-hidden="true">
-            <div class="team-roster">
-              <button id="nama-icon-button" class="player-icon is-filled" type="button" aria-expanded="false" aria-label="Открыть профиль Nama"><img src="/assets/nama-profile.png" alt=""><span>Nama</span></button>
-              <button class="player-icon" type="button"><span class="player-silhouette"></span></button>
-              <button class="player-icon" type="button"><span class="player-silhouette"></span></button>
-            </div>
-            <div id="nama-profile-panel" class="player-profile-panel" aria-hidden="true">
-              <article class="player-card"><div class="player-photo-wrap"><img src="/assets/nama-profile.png" alt="Nama" class="player-photo"></div><div class="player-info"><p class="label">The Finals</p><h2>Nama</h2><p class="player-tag">Nama#0366</p><div class="player-rank"><span>Current league</span><strong>Diamond 2</strong></div><div class="player-stats"><div><span>Current rank</span><strong>699</strong></div><div><span>Rank score</span><strong>47 003</strong></div><div><span>Highest rank</span><strong>295</strong></div><div><span>Win rate</span><strong>58%</strong></div></div></div></article>
-              <section class="player-detail-panel"><p class="label">Статистика</p><div class="detail-grid"><span>Highest league</span><strong>Diamond 2</strong><span>Lowest league</span><strong>Platinum 4</strong><span>Highest score</span><strong>47 212</strong><span>Lowest score</span><strong>30 258</strong><span>Win streak</span><strong>13 games</strong><span>Loss streak</span><strong>5 games</strong><span>Games played</span><strong>242</strong><span>Games won</span><strong>140</strong><span>Games lost</span><strong>102</strong><span>Days active</span><strong>35 / 70</strong><span>Best day</span><strong>28 May 2026 / +3 104</strong><span>Worst day</span><strong>4 Apr 2026 / -1 839</strong></div></section>
-            </div>
+        <p class="home-group-label">Часы работы</p>
+        <div id="club-hours" class="hours-tiles"></div>
+
+        <p class="home-group-label">Контакты</p>
+        <div id="club-contacts" class="home-group"></div>
+
+        <p class="home-group-label">Мой логин в клубе</p>
+        <div class="home-group club-login-group">
+          <div class="login-form">
+            <label class="ed-field"><span class="ed-field-top"><span>Логин в клубе</span></span><span class="ed-field-row"><span class="ed-field-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span><input id="club-login" type="text" maxlength="40" autocomplete="off" placeholder="твой_логин" aria-label="Логин в клубе"></span></label>
+            <button id="save-login-button" type="button">Сохранить</button>
           </div>
-        </section>
+          <p class="panel-note">Логин, под которым вы играете в HardPoint.</p>
+        </div>
       </div>
 
-      <nav class="bottom-nav">
-        <button id="nav-home" class="nav-btn is-current" type="button"><span>⌂</span><small>Главная</small></button>
-        <button id="nav-club" class="nav-btn" type="button"><span>💰</span><small>Клуб</small></button>
-        <button id="nav-series" class="nav-btn" type="button"><span>🏆</span><small>Series</small></button>
-        <button id="nav-live" class="nav-btn nav-live" type="button"><span>⚡</span><small>LIVE</small></button>
-        <button id="nav-esport" class="nav-btn" type="button"><span>🎮</span><small>E-sport</small></button>
+      <nav class="bottom-nav" aria-label="Разделы">
+        <button id="nav-home" class="nav-btn is-current" type="button" data-group="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><small>Главная</small></button>
+        <button id="nav-club" class="nav-btn" type="button" data-group="club"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg><small>Клуб</small></button>
+        <button id="nav-series" class="nav-btn" type="button" data-group="tournaments"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8"/></svg><small>Турниры</small></button>
       </nav>
       <p class="status" id="status"></p>
     </main>
-    <script src="/app.js?v=52"></script>
+    <script src="/i18n.js?v=4"></script>
+    <script src="/app.js?v=87"></script>
   </body>
 </html>

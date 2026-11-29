@@ -8,3 +8,5 @@ snapshots/
 *.pem
 *ssh-key*
 ngrok*
+team_logos/
+web-src/

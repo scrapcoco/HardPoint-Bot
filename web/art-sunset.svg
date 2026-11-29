@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1f5c"/><stop offset=".45" stop-color="#7B5BD6"/><stop offset=".75" stop-color="#F27BA8"/><stop offset="1" stop-color="#F6A97A"/></linearGradient>
+<linearGradient id="u" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE3B8"/><stop offset="1" stop-color="#FF4FD8"/></linearGradient>
+</defs>
+<rect width="360" height="200" fill="url(#s)"/>
+<circle cx="250" cy="125" r="58" fill="url(#u)"/>
+<g fill="#2a1f5c"><rect x="185" y="122" width="130" height="5"/><rect x="185" y="134" width="130" height="7"/><rect x="185" y="148" width="130" height="9"/></g>
+<g fill="#1E1B3A">
+<rect x="0" y="150" width="360" height="50"/>
+<rect x="20" y="118" width="26" height="40"/><rect x="50" y="100" width="18" height="58"/><rect x="72" y="126" width="30" height="32"/><rect x="292" y="112" width="22" height="46"/><rect x="318" y="96" width="16" height="62"/>
+<path d="M118 158 Q122 110 128 72 l3 0 Q126 112 124 158z"/>
+<path d="M129 74 q-26 -6 -40 10 q18 -8 40 -6z M129 74 q-10 -24 -32 -26 q16 10 30 28z M129 74 q8 -26 30 -30 q-18 12 -28 32z M129 74 q28 -4 40 12 q-18 -8 -40 -8z"/>
+</g>
+<g stroke="#3EE6E0" stroke-width="1.5" opacity=".7"><line x1="0" y1="166" x2="360" y2="166"/><line x1="0" y1="180" x2="360" y2="180"/></g>
+</svg>

@@ -1,11 +1,5 @@
 const tg = window.Telegram?.WebApp;
 const state = {
-  inviteLink: "",
-  weeklyTop: [],
-  allTimeTop: [],
-  clanWeeklyTop: [],
-  clanMonthlyTop: [],
-  clans: null,
   league: null,
   activeView: null,
   previousView: null,
@@ -15,129 +9,32 @@ const state = {
   liveRefreshTimer: null,
   myLeagueTeamIds: [],
   liveViewer: { isAdmin: false, captainTeamIds: [] },
+  lastInGroup: {},
   myTgId: null,
 };
 
-const inviteLinkNode = document.querySelector("#invite-link");
-const weeklyCountNode = document.querySelector("#weekly-count");
-const allTimeCountNode = document.querySelector("#all-time-count");
-const headerCoinBalance = document.querySelector("#header-coin-balance");
 const homeUsernameNode = document.querySelector("#home-username");
-const homeAvatarButton = document.querySelector("#home-avatar-button");
-const profileDropdown = document.querySelector("#profile-dropdown");
-const dropdownProfileButton = document.querySelector("#dropdown-profile-button");
-const dropdownSettingsButton = document.querySelector("#dropdown-settings-button");
-const profileInvitesButton = document.querySelector("#profile-invites-button");
-const profileClanBadge = document.querySelector("#profile-clan-badge");
-const homeMissionsCard = document.querySelector("#home-missions-card");
-const homeSeriesCard = document.querySelector("#home-series-card");
-const homeLiveCard = document.querySelector("#home-live-card");
-const rankHintText = document.querySelector("#rank-hint-text");
-const topListNode = document.querySelector("#top-list");
-const topTitleNode = document.querySelector("#top-title");
 const statusNode = document.querySelector("#status");
-const copyButton = document.querySelector("#copy-button");
-const shareButton = document.querySelector("#share-button");
-const weeklyTab = document.querySelector("#weekly-tab");
-const allTimeTab = document.querySelector("#all-time-tab");
 const clubLoginInput = document.querySelector("#club-login");
 const saveLoginButton = document.querySelector("#save-login-button");
 const homeView = document.querySelector("#home-view");
-const profileView = document.querySelector("#profile-view");
-const invitesView = document.querySelector("#invites-view");
-const missionsView = document.querySelector("#missions-view");
-const clansView = document.querySelector("#clans-view");
 const leagueView = document.querySelector("#league-view");
 const liveView = document.querySelector("#live-view");
-const esportView = document.querySelector("#esport-view");
 const clubView = document.querySelector("#club-view");
 const navClub = document.querySelector("#nav-club");
-const homeClubCard = document.querySelector("#home-club-card");
 const liveContent = document.querySelector("#live-content");
 const liveTab5x5 = document.querySelector("#live-tab-5x5");
 const liveTab2x2 = document.querySelector("#live-tab-2x2");
-const profileMenuButton = document.querySelector("#profile-menu-button");
-const profileMissionsButton = document.querySelector("#profile-missions-button");
-const profileClansButton = document.querySelector("#profile-clans-button");
-const backButton = document.querySelector("#back-button");
 const navHome = document.querySelector("#nav-home");
 const navSeries = document.querySelector("#nav-series");
-const navLive = document.querySelector("#nav-live");
-const navEsport = document.querySelector("#nav-esport");
-const rankTitleNode = document.querySelector("#rank-title");
-const rankScoreNode = document.querySelector("#rank-score");
-const rankMeterFillNode = document.querySelector("#rank-meter-fill");
-const rankNextNode = document.querySelector("#rank-next");
-const coinNoteNode = document.querySelector("#coin-note");
-const rankInvitesNode = document.querySelector("#rank-invites");
-const rankCoinsNode = document.querySelector("#rank-coins");
-const rankVisitsNode = document.querySelector("#rank-visits");
-const dailyRewardButton = document.querySelector("#daily-reward-button");
-const visitRewardButton = document.querySelector("#visit-reward-button");
-const dailyRewardStatus = document.querySelector("#daily-reward-status");
-const visitRewardStatus = document.querySelector("#visit-reward-status");
-const missionStreakNode = document.querySelector("#mission-streak");
-const missionStreakBig = document.querySelector("#mission-streak-big");
-const instagramRewardButton = document.querySelector("#instagram-reward-button");
-const discordRewardButton = document.querySelector("#discord-reward-button");
-const instagramRewardStatus = document.querySelector("#instagram-reward-status");
-const discordRewardStatus = document.querySelector("#discord-reward-status");
-const profileStreakDaysNode = document.querySelector("#profile-streak-days");
-const profileStreakFillNode = document.querySelector("#profile-streak-fill");
-const profileStreakMarkers = document.querySelectorAll(".streak-marker");
-const streakMilestones = document.querySelectorAll(".streak-milestone[data-streak]");
-const clanGate = document.querySelector("#clan-gate");
-const clanGateProgress = document.querySelector("#clan-gate-progress");
-const clanGateCount = document.querySelector("#clan-gate-count");
-const clanCurrent = document.querySelector("#clan-current");
-const clanJoin = document.querySelector("#clan-join");
-const clanNameNode = document.querySelector("#clan-name");
-const clanLevelNode = document.querySelector("#clan-level");
-const clanSlotsNode = document.querySelector("#clan-slots");
-const clanWeeklyXpNode = document.querySelector("#clan-weekly-xp");
-const clanMonthlyXpNode = document.querySelector("#clan-monthly-xp");
-const clanTotalXpNode = document.querySelector("#clan-total-xp");
-const clanLevelFillNode = document.querySelector("#clan-level-fill");
-const clanNextLevelNode = document.querySelector("#clan-next-level");
-const clanChestTitleNode = document.querySelector("#clan-chest-title");
-const clanChestXpNode = document.querySelector("#clan-chest-xp");
-const clanChestFillNode = document.querySelector("#clan-chest-fill");
-const clanChestNoteNode = document.querySelector("#clan-chest-note");
-const clanChestMarkers = document.querySelectorAll(".clan-chest-marker");
-const clanDailyGoalNode = document.querySelector("#clan-daily-goal");
-const clanCheckinButton = document.querySelector("#clan-checkin-button");
-const clanCheckinStatus = document.querySelector("#clan-checkin-status");
-const clanMyRoleNode = document.querySelector("#clan-my-role");
-const clanMyWeeklyNode = document.querySelector("#clan-my-weekly");
-const clanMyTotalNode = document.querySelector("#clan-my-total");
-const clanMyCheckinsNode = document.querySelector("#clan-my-checkins");
-const clanMyActiveNode = document.querySelector("#clan-my-active");
-const clanCodeNode = document.querySelector("#clan-code");
-const copyClanCodeButton = document.querySelector("#copy-clan-code-button");
-const clanMembersList = document.querySelector("#clan-members-list");
-const newClanNameInput = document.querySelector("#new-clan-name");
-const newClanPublicInput = document.querySelector("#new-clan-public");
-const createClanButton = document.querySelector("#create-clan-button");
-const createClanNote = document.querySelector("#create-clan-note");
-const joinClanCodeInput = document.querySelector("#join-clan-code");
-const joinClanCodeButton = document.querySelector("#join-clan-code-button");
-const publicClansList = document.querySelector("#public-clans-list");
-const clanWeeklyTab = document.querySelector("#clan-weekly-tab");
-const clanMonthlyTab = document.querySelector("#clan-monthly-tab");
-const clanTopTitleNode = document.querySelector("#clan-top-title");
-const clanTopList = document.querySelector("#clan-top-list");
-const clanTopListWidget = document.querySelector("#clan-top-list-widget");
+const subnav = document.querySelector("#subnav");
 const leagueRoleNode = document.querySelector("#league-role");
 const leagueXpNode = document.querySelector("#league-xp");
 const leagueNextTitle = document.querySelector("#league-next-title");
 const leagueNextNote = document.querySelector("#league-next-note");
 const leagueNextButton = document.querySelector("#league-next-button");
-const leagueActionJoin = document.querySelector("#league-action-join");
-const leagueActionCreate = document.querySelector("#league-action-create");
-const leagueActionTable = document.querySelector("#league-action-table");
 const leagueTabs = document.querySelectorAll(".league-tabs button");
 const leagueSections = document.querySelectorAll(".league-section");
-const leagueSeasonsNode = document.querySelector("#league-seasons");
 const leagueMyTeamNode = document.querySelector("#league-my-team");
 const leagueTeamsList = document.querySelector("#league-teams-list");
 const leagueStandingsTabs = document.querySelector("#league-standings-tabs");
@@ -149,13 +46,9 @@ const leagueAdminEmpty = document.querySelector("#league-admin-empty");
 const leagueRegisterFaceit = document.querySelector("#league-register-faceit");
 const faceitVerifyStatus = document.querySelector("#faceit-verify-status");
 const leagueRegisterButton = document.querySelector("#league-register-button");
-const leagueJoinCard = document.querySelector("#league-join-card");
-const leagueJoinForm = document.querySelector("#league-join-form");
 const leagueJoinCodeInput = document.querySelector("#league-join-code");
 const leagueJoinButton = document.querySelector("#league-join-button");
 const leagueJoinNote = document.querySelector("#league-join-note");
-const leagueTeamFormatWrap = document.querySelector("#league-team-format-wrap");
-const leagueTeamFormat = document.querySelector("#league-team-format");
 const leagueTeamName = document.querySelector("#league-team-name");
 const leagueCreateTeamButton = document.querySelector("#league-create-team-button");
 const leagueInviteSheet = document.querySelector("#league-invite-sheet");
@@ -164,17 +57,9 @@ const leagueInviteCodeNode = document.querySelector("#league-invite-code");
 const leagueCopyCodeButton = document.querySelector("#league-copy-code-button");
 const leagueShareCodeButton = document.querySelector("#league-share-code-button");
 const seriesFormatButtons = document.querySelectorAll("[data-series-format]");
-const seriesBackToFormats = document.querySelector("#series-back-to-formats");
-const seriesSelectedTitle = document.querySelector("#series-selected-title");
-const seriesSelectedBadge = document.querySelector("#series-selected-badge");
 const faceitHubBanner = document.querySelector("#faceit-hub-banner");
-const faceitHubLink = document.querySelector("#faceit-hub-link");
-const teamFinalsButton = document.querySelector("#team-finals-button");
-const teamFinalsPanel = document.querySelector("#team-finals-panel");
-const namaIconButton = document.querySelector("#nama-icon-button");
-const namaProfilePanel = document.querySelector("#nama-profile-panel");
 
-const ALL_VIEWS = [homeView, profileView, invitesView, missionsView, clansView, leagueView, liveView, esportView, clubView];
+const ALL_VIEWS = [homeView, clubView, leagueView, liveView];
 state.activeView = homeView;
 
 function setStatus(msg) { statusNode.textContent = msg || ""; }
@@ -190,7 +75,10 @@ async function postApi(path, payload) {
   return r.json();
 }
 function errorMessage(error, fallback) {
-  try { return JSON.parse(error.message).message || fallback; } catch { return fallback; }
+  const text = String(error?.message || "");
+  try { return JSON.parse(text).message || fallback; } catch { /* not JSON */ }
+  const m = text.match(/^\d{3}: (.+)$/s);
+  return m && !/^(Bad Request|Internal Server Error)$/.test(m[1].trim()) ? m[1].trim() : fallback;
 }
 function initialsFor(v) {
   const c = String(v || "HP").replace("@", "").trim();
@@ -201,48 +89,59 @@ function escapeHtml(v) {
   return String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
 }
 
+// Translate a phrase that never reaches the screen (share texts); see i18n.js.
+const T = text => window.hpI18n?.t(text) ?? text;
 // ── NAV ──
 function showView(view, options = {}) {
   if (state.activeView && state.activeView !== view && !options.skipHistory) state.previousView = state.activeView;
   state.activeView = view;
   ALL_VIEWS.forEach(v => v && v.classList.toggle("is-active", v === view));
-  navHome.classList.toggle("is-current", view === homeView);
-  navSeries.classList.toggle("is-current", view === leagueView);
-  navLive.classList.toggle("is-current", view === liveView);
-  navEsport.classList.toggle("is-current", view === esportView);
-  navClub?.classList.toggle("is-current", view === clubView);
-  backButton.classList.toggle("is-visible", view !== homeView);
-  closeProfileDropdown();
+  const group = groupOf(view);
+  state.lastInGroup[group.key] = view;
+  document.body.dataset.section = group.key;
+  document.querySelectorAll(".bottom-nav .nav-btn").forEach(b => b.classList.toggle("is-current", b.dataset.group === group.key));
+  renderSubnav(group, view);
+  window.scrollTo({ top: 0 });
   if (view === liveView) loadLiveBracket();
   else stopLiveRefresh();
 }
-function goBack() {
-  const target = state.previousView && state.previousView !== state.activeView ? state.previousView : homeView;
-  state.previousView = homeView;
-  showView(target, { skipHistory: true });
+// ── NAV GROUPS: 4 bottom tabs, sub-tabs inside Турниры and Профиль ──
+const NAV_GROUPS = [
+  { key: "home", views: [[homeView, "Главная"]] },
+  { key: "club", views: [[clubView, "Клуб"]] },
+  { key: "tournaments", views: [[leagueView, "Турнир", "overview"], [leagueView, "Заявка", "register"], [liveView, "LIVE"], [leagueView, "Таблица", "table"], [leagueView, "Админ", "admin", "admin"]] },
+];
+function groupOf(view) { return NAV_GROUPS.find(g => g.views.some(([v]) => v === view)) || NAV_GROUPS[0]; }
+function renderSubnav(group, active) {
+  if (!subnav) return;
+  if (group.views.length < 2) { subnav.hidden = true; subnav.innerHTML = ""; return; }
+  subnav.hidden = false;
+  const isAdmin = document.body.classList.contains("has-league-admin");
+  subnav.innerHTML = group.views.map(([v, label, sec, only], i) => {
+    if (only === "admin" && !isAdmin) return "";
+    const current = v === active && (!sec || sec === (state.leagueSection || "overview"));
+    return `<button type="button" class="subnav-btn${current ? " is-current" : ""}" data-subview="${i}">${label}</button>`;
+  }).join("");
+  subnav.querySelector(".is-current")?.scrollIntoView({ block: "nearest", inline: "center" });
+  subnav.onclick = e => {
+    const b = e.target.closest("[data-subview]"); if (!b) return;
+    const [v, , sec] = group.views[Number(b.dataset.subview)];
+    if (sec) state.leagueSection = sec;
+    showView(v);
+    if (sec) showLeagueSection(sec);
+    tg?.HapticFeedback?.selectionChanged();
+  };
 }
-function closeProfileDropdown() {
-  profileDropdown.classList.remove("is-open");
-  profileDropdown.setAttribute("aria-hidden", "true");
-  profileMenuButton.setAttribute("aria-expanded", "false");
-}
-function toggleProfileDropdown() {
-  const open = !profileDropdown.classList.contains("is-open");
-  if (open) {
-    const rect = profileMenuButton.getBoundingClientRect();
-    profileDropdown.style.top = (rect.bottom + 6) + "px";
-    profileDropdown.style.right = (window.innerWidth - rect.right) + "px";
-  }
-  profileDropdown.classList.toggle("is-open", open);
-  profileDropdown.setAttribute("aria-hidden", String(!open));
-  profileMenuButton.setAttribute("aria-expanded", String(open));
+function openGroup(key) {
+  const group = NAV_GROUPS.find(g => g.key === key);
+  showView(state.lastInGroup[key] || group.views[0][0]);
 }
 
 // Bot buttons open the app with ?view=series / ?view=live etc.
 function initialViewFromLocation() {
   const params = new URLSearchParams(window.location.search);
   const view = String(params.get("view") || tg?.initDataUnsafe?.start_param || "").toLowerCase();
-  const map = { club: clubView, prices: clubView, series: leagueView, league: leagueView, live: liveView, clans: clansView, missions: missionsView, profile: profileView, invites: invitesView, esport: esportView };
+  const map = { club: clubView, prices: clubView, series: leagueView, league: leagueView, live: liveView };
   return map[view] || null;
 }
 function showInitialView() {
@@ -279,41 +178,164 @@ function renderClubPrices() {
   const list = document.querySelector("#club-price-list");
   if (!sections.length) { tabs.innerHTML = ""; list.innerHTML = `<p class="club-section-note">Цены скоро появятся</p>`; return; }
   if (clubState.tab >= sections.length) clubState.tab = 0;
-  tabs.innerHTML = sections.map((s, i) => `<button class="club-tab${i === clubState.tab ? " is-active" : ""}" type="button" role="tab" data-club-tab="${i}">${escapeHtml(s.title)}</button>`).join("");
+  tabs.innerHTML = sections.map((s, i) => `<button class="club-tab${i === clubState.tab ? " is-active" : ""}" type="button" role="tab" data-club-tab="${i}">${escapeHtml(stripEmoji(s.title))}</button>`).join("");
   const section = sections[clubState.tab];
+  const offers = bestOffers(sections, clubState.tab);
   list.innerHTML = (section.note ? `<p class="club-section-note">${escapeHtml(section.note)}</p>` : "") +
-    section.items.map(item => `<div class="club-price-row"><span>${escapeHtml(item.title)}${item.note ? `<small>${escapeHtml(item.note)}</small>` : ""}</span><span class="club-price-values">${priceChips(item.unit ? `${item.price}/${item.unit === "час" ? "ч" : item.unit}` : item.price)}</span></div>`).join("");
+    `<div class="price-tiles">${section.items.map((item, i) => priceTile(item, offers.extra[i])).join("")}</div>`;
+}
+function firstNumber(text) { const m = String(text || "").replace(",", ".").match(/\d+(?:\.\d+)?/); return m ? Number(m[0]) : null; }
+// Best offer per section, like in the stories: biggest saving vs the hourly price (packs),
+// or the lowest price per day (unlimited passes). Returns per-item {best, line}.
+function bestOffers(sections, index) {
+  const section = sections[index];
+  const extra = section.items.map(() => ({}));
+  if (index === 0 || section.items.length < 2) return { extra };
+  const hourly = sections[0]?.items || [];
+  const isPs5 = /ps5/i.test(section.title);
+  const base = firstNumber((hourly.find(it => /ps5/i.test(it.title) === isPs5) || hourly[0] || {}).price);
+  let bestIdx = -1, bestScore = -Infinity;
+  section.items.forEach((item, i) => {
+    const price = firstNumber(item.price);
+    if (price == null) return;
+    const hours = (String(item.title).match(/(\d+)\s*час/) || [])[1];
+    const days = (String(item.title).match(/(\d+)\s*(?:дн|день|дня)/) || [])[1];
+    if (hours && base && Number(hours) > 1) {
+      const save = Math.round(Number(hours) * base - price);
+      if (save > 0) { extra[i].line = `экономия ${save} zł`; if (save > bestScore) { bestScore = save; bestIdx = i; } }
+    } else if (days) {
+      const perDay = price / Number(days);
+      extra[i].line = `≈ ${Math.round(perDay)} zł / день`;
+      if (-perDay > bestScore) { bestScore = -perDay; bestIdx = i; }
+    }
+  });
+  if (bestIdx >= 0) extra[bestIdx].best = true;
+  return { extra };
+}
+function stripEmoji(text) {
+  return String(text || "").replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "").trim();
+}
+// One price tile: name on top, big number(s) below ("STD 45 zł · VIP 50 zł" -> two numbers).
+function priceTile(item, extra = {}) {
+  const raw = item.unit ? `${item.price}/${item.unit === "час" ? "ч" : item.unit}` : String(item.price || "");
+  const parts = raw.split("·").map(x => x.trim()).filter(Boolean);
+  const values = parts.map(part => {
+    const tier = part.match(/^(STD|VIP)\s+(.+)$/i);
+    const rest = tier ? tier[2] : part;
+    const num = rest.match(/^(\d+(?:[.,]\d+)?)\s*(.*)$/);
+    return `<span class="price-val">${tier ? `<em>${escapeHtml(tier[1].toUpperCase())}</em>` : ""}<b>${escapeHtml(num ? num[1] : rest)}</b>${num && num[2] ? `<small>${escapeHtml(num[2])}</small>` : ""}</span>`;
+  }).join("") || `<span class="price-val"><small>уточняйте</small></span>`;
+  return `<div class="price-tile${extra.best ? " is-best" : ""}">${extra.best ? `<span class="price-badge">Лучшее предложение</span>` : ""}<span class="price-name">${escapeHtml(stripEmoji(item.title))}</span>${item.note ? `<span class="price-note">${escapeHtml(item.note)}</span>` : ""}<span class="price-vals">${values}</span>${extra.line ? `<span class="price-save">${escapeHtml(extra.line)}</span>` : ""}</div>`;
+}
+function splitPromo(p) {
+  const i = p.indexOf(": ");
+  return i > 0 ? [p.slice(0, i), p.slice(i + 2)] : [p, "Подробнее в разделе Клуб"];
+}
+// Team logo if the captain uploaded one, otherwise the team icon.
+const TEAM_ICON = `<svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5a6 6 0 0 1 12 0"/><path d="M15.5 5.6a3.2 3.2 0 0 1 0 5.8M18 14a6 6 0 0 1 3 5.5"/></svg>`;
+function teamIcon(team) {
+  return team?.logoUrl
+    ? `<span class="home-row-icon team-logo"><img src="${escapeHtml(team.logoUrl)}" alt="" loading="lazy"></span>`
+    : `<span class="home-row-icon">${TEAM_ICON}</span>`;
+}
+function rowIcon(paths) { return `<span class="home-row-icon"><svg viewBox="0 0 24 24">${paths}</svg></span>`; }
+// ── HOME: club right now, prices, promos, tournament countdown ──
+function renderHomeClub(data) {
+  const st = data.status || {};
+  const pill = document.querySelector("#home-open-pill");
+  pill.textContent = !st.known ? "Клуб HardPoint" : st.openNow ? `Открыто до ${st.closesAt}` : st.opensAt ? `Откроемся в ${st.opensAt}` : "Сейчас закрыто";
+  pill.classList.toggle("is-open", Boolean(st.openNow));
+  pill.classList.toggle("is-closed", Boolean(st.known && !st.openNow));
+  document.querySelector("#home-address").textContent = data.address || "";
+  const route = document.querySelector("#home-route");
+  route.hidden = !data.mapUrl; route.onclick = () => openExternal(data.mapUrl);
+  const call = document.querySelector("#home-call");
+  call.hidden = !data.phone; call.onclick = () => { window.location.href = `tel:${String(data.phone).replace(/\s+/g, "")}`; };
+  // Thin line only while a permanent promo (Happy Hours) is running; hides itself when it ends.
+  const hp = data.homePromo;
+  const strip = document.querySelector("#home-promo-strip");
+  clearTimeout(renderHomeClub.timer);
+  strip.hidden = !hp;
+  if (!hp) return;
+  document.querySelector("#home-promo-title").textContent = hp.title;
+  document.querySelector("#home-promo-price").textContent = hp.short || "";
+  strip.querySelector(".promo-strip-sep").hidden = !hp.short;
+  const left = Date.parse(hp.endsAt) - Date.now();
+  if (left > 0) renderHomeClub.timer = setTimeout(() => { strip.hidden = true; }, left);
+  else strip.hidden = true;
+}
+// Cover story: season announcement. Before the start date it counts days to the start,
+// after it — time to the next weekly bracket.
+function renderHomeSeries() {
+  const season = clubState.data?.season;
+  const startsAt = season?.startsAt ? Date.parse(season.startsAt) : NaN;
+  const beforeStart = startsAt > Date.now();
+  document.querySelector("#home-season-title").textContent = season?.title || "";
+  const date = document.querySelector("#home-season-date");
+  const [y, mo, d] = (season?.starts || "").split("-");
+  date.hidden = !(beforeStart && d);
+  date.textContent = d ? `Старт · ${d}.${mo}.${y}` : "";
+  const text = document.querySelector("#home-season-text");
+  text.hidden = !season?.text;
+  text.textContent = season?.text || "";
+  let count;
+  if (beforeStart) {
+    const days = Math.floor((startsAt - Date.now()) / 86400000);
+    count = days >= 1 ? `${days} ${plural(days, "день", "дня", "дней")}` : countdownText(season.startsAt);
+  } else count = countdownText(state.nextBracketAt);
+  document.querySelector("#home-countdown").textContent = count || "—";
+  document.querySelector("#home-countdown-label").textContent = beforeStart ? "до старта" : "до сетки";
+  const btn = document.querySelector("#home-step-button");
+  btn.textContent = leagueNextButton?.hidden ? "Открыть турниры" : (leagueNextButton?.dataset.label || "Подать заявку");
+}
+// News feed: newest first, three on the home screen.
+function renderHomeNews(news) {
+  const list = (news || []).slice(0, 3);
+  document.querySelector("#home-news-block").hidden = !list.length;
+  document.querySelector("#home-news").innerHTML = list.map(n => {
+    const [, mo, d] = (n.date || "").split("-");
+    const attr = n.url ? ` data-open-url="${escapeHtml(n.url)}"` : n.go ? ` data-go="${escapeHtml(n.go)}"` : "";
+    const tag = n.tag ? `<span class="news-tag">${escapeHtml(n.tag)}</span>` : "";
+    const when = d ? `<span class="news-date">${escapeHtml(`${d}.${mo}`)}</span>` : "";
+    const body = `<span class="news-meta">${tag}${when}</span><strong class="news-title">${escapeHtml(n.title)}</strong>${n.text ? `<span class="news-text">${escapeHtml(n.text)}</span>` : ""}`;
+    return attr
+      ? `<button class="news-item" type="button"${attr}><span class="news-body">${body}</span><span class="news-arrow" aria-hidden="true">›</span></button>`
+      : `<div class="news-item"><span class="news-body">${body}</span></div>`;
+  }).join("");
 }
 function renderClub(data) {
   clubState.data = data;
-  const st = clubStatusText(data.status);
-  const dot = document.querySelector("#home-club-status");
-  dot?.classList.toggle("is-open", st.open);
-  document.querySelector("#home-club-title").textContent = st.title;
-  document.querySelector("#home-club-sub").textContent = st.sub;
+  if (data.nextBracketAt && !state.nextBracketAt) state.nextBracketAt = data.nextBracketAt;
+  window.hpI18n?.addClubPhrases(data.i18n);
+  renderHomeClub(data);
+  renderHomeNews(data.news);
+  renderHomeSeries();
   document.querySelector("#club-name").textContent = data.name || "HardPoint";
   document.querySelector("#club-tagline").textContent = data.tagline || "";
   const badge = document.querySelector("#club-open-badge");
   badge.textContent = data.status?.known ? (data.status.openNow ? "● Открыто" : "Закрыто") : "";
   badge.classList.toggle("is-open", Boolean(data.status?.openNow));
-  document.querySelector("#club-promos").innerHTML = (data.promos || []).map(p => `<div class="club-promo">${escapeHtml(p)}</div>`).join("");
+  const clubPromos = document.querySelector("#club-promos");
+  clubPromos.innerHTML = (data.promos || []).map((p, i) => { const [t, d] = splitPromo(p); return `<div class="promo-ticket${i % 2 ? " is-alt" : ""}"><small>Акция</small><strong>${escapeHtml(t)}</strong><p>${escapeHtml(d)}</p></div>`; }).join("");
+  clubPromos.hidden = !(data.promos || []).length;
+  document.querySelector("#club-promos-label").hidden = clubPromos.hidden;
   renderClubPrices();
   document.querySelector("#club-hours").innerHTML = (data.hours || []).map(h => {
     const today = Array.isArray(h.weekdays) && h.weekdays.includes(data.today);
-    return `<div class="club-hours-row${today ? " is-today" : ""}"><span>${escapeHtml(h.days)}${today ? " · сегодня" : ""}</span><strong>${escapeHtml(h.time)}</strong></div>`;
-  }).join("") + (data.hoursNote ? `<p class="club-section-note">${escapeHtml(data.hoursNote)}</p>` : "");
-  const contacts = [];
-  if (data.address) contacts.push(`<span>📍 ${escapeHtml(data.address)}</span>`);
-  if (data.phone) contacts.push(`<a class="club-phone" href="tel:${escapeHtml(data.phone.replace(/\s+/g, ""))}">☎️ ${escapeHtml(data.phone)}</a>`);
-  document.querySelector("#club-contacts").innerHTML = contacts.join("");
-  const actions = [];
-  if (data.bookingUrl) actions.push(["📅 Забронировать место", data.bookingUrl, true]);
-  if (data.mapUrl) actions.push(["🗺 Как добраться", data.mapUrl, false]);
-  if (data.instagram) actions.push(["Instagram", data.instagram, false]);
-  if (data.discord) actions.push(["Discord", data.discord, false]);
-  if (data.website) actions.push(["Сайт клуба", data.website, false]);
-  document.querySelector("#club-actions").innerHTML = actions.map(([label, url, primary]) => `<button class="club-action${primary ? " is-primary" : ""}" type="button" data-club-link="${escapeHtml(url)}">${escapeHtml(label)}</button>`).join("");
+    const [from, to] = String(h.time || "").split(/\s*[–-]\s*/);
+    return `<div class="hours-tile${today ? " is-today" : ""}"><span class="hours-days">${escapeHtml(h.days)}</span><b>${escapeHtml(from || h.time || "")}</b>${to ? `<b class="hours-to"><small>до</small> ${escapeHtml(to)}</b>` : ""}${today ? `<small>сегодня</small>` : ""}</div>`;
+  }).join("") || `<div class="hours-tile"><span class="hours-days">Уточняйте по телефону</span></div>`;
+  const ARROW = `<span class="home-row-arrow" aria-hidden="true">›</span>`;
+  const rows = [];
+  if (data.bookingUrl) rows.push(["cal", "Забронировать место", "Выбрать время и компьютер", data.bookingUrl]);
+  if (data.address) rows.push(["pin", data.address, "Открыть на карте", data.mapUrl]);
+  if (data.phone) rows.push(["phone", data.phone, "Позвонить", `tel:${data.phone.replace(/\s+/g, "")}`]);
+  if (data.instagram) rows.push(["insta", "Instagram", "@" + data.instagram.replace(/^.*instagram\.com\//, "").replace(/\/.*$/, ""), data.instagram]);
+  if (data.discord) rows.push(["chat", "Discord", "Сообщество игроков", data.discord]);
+  if (data.website) rows.push(["globe", "Сайт клуба", data.website.replace(/^https?:\/\//, ""), data.website]);
+  document.querySelector("#club-contacts").innerHTML = rows.map(([icon, title, sub, url]) => `<button class="home-row" type="button" data-color="violet" data-club-link="${escapeHtml(url || "")}">${rowIcon(CLUB_ICONS[icon])}<span class="home-row-text"><strong>${escapeHtml(title)}</strong><small>${escapeHtml(sub)}</small></span>${url ? ARROW : ""}</button>`).join("");
 }
+const CLUB_ICONS = {"insta": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"4.5\"/><circle cx=\"12\" cy=\"12\" r=\"3.6\"/><circle cx=\"16.8\" cy=\"7.2\" r=\".6\"/>", "chat": "<path d=\"M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z\"/><path d=\"M9 10.5h.01M15 10.5h.01\"/>", "globe": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17\"/>", "pin": "<path d=\"M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.3\"/>", "phone": "<path d=\"M6.5 3.5h3l1.5 4-2 1.3a11 11 0 0 0 6.2 6.2l1.3-2 4 1.5v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z\"/>", "cal": "<rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16M9 3v4M15 3v4\"/>", "link": "<path d=\"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1\"/><path d=\"M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1\"/>"};
 async function loadClub() {
   try { renderClub(await api("/api/club")); }
   catch { const list = document.querySelector("#club-price-list"); if (list) list.innerHTML = `<p class="club-section-note">Не удалось загрузить цены</p>`; }
@@ -322,42 +344,87 @@ document.querySelector("#club-price-tabs")?.addEventListener("click", e => {
   const b = e.target.closest("[data-club-tab]"); if (!b) return;
   clubState.tab = Number(b.dataset.clubTab) || 0; renderClubPrices(); tg?.HapticFeedback?.selectionChanged();
 });
-document.querySelector("#club-actions")?.addEventListener("click", e => {
-  const b = e.target.closest("[data-club-link]"); if (b) openExternal(b.dataset.clubLink);
+document.querySelector("#club-contacts")?.addEventListener("click", e => {
+  const b = e.target.closest("[data-club-link]"); if (!b || !b.dataset.clubLink) return;
+  if (b.dataset.clubLink.startsWith("tel:")) window.location.href = b.dataset.clubLink; else openExternal(b.dataset.clubLink);
 });
 
 // ── LIVE BRACKET ──
 function roundLabel(rnd, total) {
   if (rnd === total) return "Финал";
-  if (rnd === total - 1) return "1/2";
-  if (rnd === total - 2) return "1/4";
-  if (rnd === total - 3) return "1/8";
-  return `Р${rnd}`;
+  if (rnd === total - 1) return "Полуфинал";
+  if (rnd === total - 2) return "1/4 финала";
+  if (rnd === total - 3) return "1/8 финала";
+  return `Раунд ${rnd}`;
 }
+// Phone-first: rounds go top to bottom, each match is one card.
 function renderLiveBracket(data) {
   state.liveViewer = data.viewer || { isAdmin: false, captainTeamIds: [] };
   state.faceitHubUrl = data.faceitHubUrl || "";
+  if (data.nextBracketAt) state.nextBracketAt = data.nextBracketAt;
+  const stageNode = document.querySelector("#live-stage");
+  const metaNode = document.querySelector("#live-meta");
   if (!data.bracket) {
-    liveContent.innerHTML = `<div class="live-reg-state"><div class="live-reg-icon">📋</div><h3>Идёт регистрация</h3><p>Сетка будет сгенерирована в понедельник в 04:00</p><div class="live-reg-count">${data.registeredTeams || 0} команд зарегистрировано</div></div>`;
+    stageNode.textContent = "Регистрация";
+    const reg = data.registeredTeams || 0;
+    metaNode.textContent = `записано ${reg} ${plural(reg, "команда", "команды", "команд")}`;
+    liveContent.innerHTML = `<div class="live-wait"><strong class="live-wait-count">${escapeHtml(countdownText(state.nextBracketAt) || "—")}</strong><small>до сетки · понедельник 04:00</small><button class="live-btn" type="button" data-live-register>Записаться</button></div>`;
     return;
   }
   const b = data.bracket;
   const rounds = b.rounds || {};
-  const roundNums = Object.keys(rounds).map(Number).sort((a, z) => a - z);
-  const total = roundNums.length;
-  let html = `<div class="live-stats-bar"><div><strong>${b.registeredTeams || 0}</strong><small>Команд</small></div><div><strong>${b.playedMatches || 0}/${b.totalMatches || 0}</strong><small>Матчей</small></div><div><strong>${total}</strong><small>Раундов</small></div></div>`;
-  html += `<div class="live-bracket-scroll"><div class="live-bracket">`;
-  roundNums.forEach(rnd => {
-    html += `<div class="live-round"><div class="live-round-label">${roundLabel(rnd, total)}</div>`;
-    (rounds[rnd] || []).forEach(m => { html += renderLiveMatch(m); });
-    html += `</div>`;
-  });
+  const nums = Object.keys(rounds).map(Number).sort((a, z) => a - z);
+  // Current stage = first round that still has unplayed matches.
+  const current = nums.find(r => (rounds[r] || []).some(m => ["pending", "disputed"].includes(m.status)));
+  stageNode.textContent = b.status === "finished" ? "Завершён" : current ? roundLabel(current, nums.length) : "Сетка";
+  const teamCount = b.registeredTeams || new Set((rounds[nums[0]] || []).flatMap(m => [m.team1?.id, m.team2?.id]).filter(Boolean)).size;
+  metaNode.textContent = `${teamCount} ${plural(teamCount, "команда", "команды", "команд")} · сыграно ${b.playedMatches || 0} из ${b.totalMatches || 0}`;
+  // The viewer's own match goes first (latest round where their team plays).
+  const mine = state.myLeagueTeamIds || [];
+  let myMatch = null;
+  nums.forEach(r => (rounds[r] || []).forEach(m => {
+    if (mine.includes(Number(m.team1?.id)) || mine.includes(Number(m.team2?.id))) myMatch = m;
+  }));
+  let html = "";
   if (b.status === "finished" && b.winnerId) {
-    const winnerName = findTeamName(rounds, b.winnerId);
-    html += `<div class="live-round"><div class="live-round-label">Чемпион</div><div class="live-champion"><div>🏆</div><div>${escapeHtml(winnerName || "??")}</div></div></div>`;
+    html += `<div class="live-champion-card"><span class="live-champion-cup">🏆</span><small>Чемпион недели</small><strong>${escapeHtml(findTeamName(rounds, b.winnerId) || "??")}</strong></div>`;
   }
-  html += `</div></div>`;
+  if (myMatch && b.status !== "finished") html += `<p class="home-group-label live-mine-label">Твой матч</p>${renderLiveMatch(myMatch, true)}`;
+  nums.forEach(rnd => {
+    const list = (rounds[rnd] || []).filter(m => m !== myMatch || b.status === "finished");
+    if (!list.length) return;
+    const isFinal = rnd === nums.length;
+    html += `<p class="home-group-label">${isFinal ? "🏆&nbsp;" : ""}${roundLabel(rnd, nums.length)}</p>`;
+    list.forEach(m => { html += renderLiveMatch(m, false, isFinal); });
+  });
   liveContent.innerHTML = html;
+}
+// "1 команда", "3 команды", "5 команд"
+function plural(n, one, few, many) {
+  const a = Math.abs(n) % 100, b = a % 10;
+  if (a > 10 && a < 20) return many;
+  if (b === 1) return one;
+  if (b >= 2 && b <= 4) return few;
+  return many;
+}
+// Next Monday 04:00 in Szczecin (Europe/Warsaw) — fallback when the server date has not arrived.
+function nextMonday4am() {
+  const now = new Date();
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false, weekday: "short" }).formatToParts(now).map(p => [p.type, p.value]));
+  const dow = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(parts.weekday);
+  const minsNow = Number(parts.hour) % 24 * 60 + Number(parts.minute);
+  let days = (7 - dow) % 7;
+  if (days === 0 && minsNow >= 240) days = 7;
+  const wallNow = Date.UTC(+parts.year, +parts.month - 1, +parts.day, Number(parts.hour) % 24, +parts.minute);
+  const wallTarget = Date.UTC(+parts.year, +parts.month - 1, +parts.day + days, 4, 0);
+  return new Date(now.getTime() - (now.getTime() % 60000) + (wallTarget - wallNow));
+}
+function countdownText(iso) {
+  let at = iso ? new Date(iso) : null;
+  if (!at || Number.isNaN(at.getTime())) at = nextMonday4am();
+  const mins = Math.max(0, Math.round((at - Date.now()) / 60000));
+  const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
+  return d ? `${d} д ${h} ч` : h ? `${h} ч ${m} мин` : `${m} мин`;
 }
 function findTeamName(rounds, winnerId) {
   for (const matches of Object.values(rounds)) {
@@ -368,23 +435,22 @@ function findTeamName(rounds, winnerId) {
   }
   return null;
 }
-function renderLiveMatch(m) {
+function liveLogo(team) {
+  return `<span class="live-avatar${team ? "" : " is-empty"}">${team ? teamAvatar(team) : "<i>?</i>"}</span>`;
+}
+function renderLiveMatch(m, isMine = false, isFinal = false) {
   const t1 = m.team1; const t2 = m.team2; const w = m.winner;
-  let barClass = "live-match-bar pending", barText = "Ожидается";
-  if (m.status === "played") { barClass = "live-match-bar done"; barText = "Завершён"; }
-  else if (m.status === "disputed") { barClass = "live-match-bar disputed"; barText = "Спор · решает админ"; }
-  else if (m.status === "bye") { barClass = "live-match-bar bye"; barText = "BYE"; }
-  const t1cls = w ? (w.id === t1?.id ? "winner" : "loser") : (t1 ? "" : "tbd");
-  const t2cls = w ? (w.id === t2?.id ? "winner" : "loser") : (t2 ? "" : "tbd");
-  const s1 = m.score1 != null ? m.score1 : "—";
-  const s2 = m.score2 != null ? m.score2 : "—";
+  const status = { played: ["done", "Завершён"], disputed: ["disputed", "⚠ Спор · решает админ"], bye: ["bye", "Проход без игры"] }[m.status]
+    || (t1 && t2 ? ["live", "Идёт"] : ["soon", "Скоро"]);
+  const cls = t => w ? (w.id === t?.id ? "winner" : "loser") : (t ? "" : "tbd");
+  const score = v => (v != null ? v : "");
   let faceitBtn = "";
   if (["pending", "disputed"].includes(m.status) && t1 && t2) {
     const canEdit = Boolean(myCaptainTeamInMatch(m) || state.liveViewer.isAdmin);
-    if (m.faceitMatchUrl) faceitBtn = `<button class="live-faceit-link" type="button" data-open-url="${escapeHtml(m.faceitMatchUrl)}">🔗 Открыть комнату FACEIT</button>`;
-    else if (canEdit) faceitBtn = `<button class="live-faceit-btn" type="button" data-match-id="${m.id}">🎮 Комната FACEIT</button>`;
+    if (m.faceitMatchUrl) faceitBtn = `<button class="live-btn is-ghost" type="button" data-open-url="${escapeHtml(m.faceitMatchUrl)}">Открыть комнату FACEIT ↗</button>`;
+    else if (canEdit) faceitBtn = `<button class="live-btn is-ghost live-faceit-btn" type="button" data-match-id="${m.id}">Добавить комнату FACEIT</button>`;
   }
-  return `<div class="live-match" data-match-id="${m.id}"><div class="${barClass}">${barText}</div><div class="live-team ${t1cls}"><span>${escapeHtml(t1?.name || "TBD")}</span><b>${s1}</b></div><div class="live-divider"></div><div class="live-team ${t2cls}"><span>${escapeHtml(t2?.name || "TBD")}</span><b>${s2}</b></div>${faceitBtn}${renderScoreControls(m)}</div>`;
+  return `<div class="live-match${isMine ? " is-mine" : ""}${isFinal ? " is-final" : ""}" data-match-id="${m.id}"><div class="live-match-status is-${status[0]}">${status[1]}</div><div class="live-team ${cls(t1)}">${liveLogo(t1)}<span>${escapeHtml(t1?.name || "Ждём соперника")}</span><b>${score(m.score1)}</b></div>${m.score1 == null && m.score2 == null ? `<div class="live-vs"><span>VS</span></div>` : ""}<div class="live-team ${cls(t2)}">${liveLogo(t2)}<span>${escapeHtml(t2?.name || "Ждём соперника")}</span><b>${score(m.score2)}</b></div>${renderScoreControls(m)}${faceitBtn ? `<div class="live-actions">${faceitBtn}</div>` : ""}</div>`;
 }
 // Score: both captains must report the same result; admin can set it directly.
 function myCaptainTeamInMatch(m) {
@@ -399,11 +465,10 @@ function renderScoreControls(m) {
   const admin = Boolean(state.liveViewer.isAdmin);
   if (!myTeam && !admin) return "";
   const reported = (m.reportedTeamIds || []);
-  let hint = "";
-  if (myTeam && reported.includes(myTeam) && m.status === "pending") hint = `<p class="live-score-hint">✓ Ваш счёт отправлен · ждём соперника</p>`;
-  const label = myTeam ? (reported.includes(myTeam) ? "✏️ Изменить счёт" : "📝 Внести счёт") : "🛡 Засчитать счёт (админ)";
-  const adminExtra = myTeam && admin ? `<button class="live-score-btn is-admin" type="button" data-score-match="${m.id}" data-as-admin="1">🛡 Как админ</button>` : "";
-  return `${hint}<div class="live-score-actions"><button class="live-score-btn" type="button" data-score-match="${m.id}" data-as-admin="${myTeam ? "" : "1"}">${label}</button>${adminExtra}</div>`;
+  const hint = myTeam && reported.includes(myTeam) && m.status === "pending" ? `<p class="live-score-hint">✓ Ваш счёт отправлен · ждём соперника</p>` : "";
+  const label = myTeam ? (reported.includes(myTeam) ? "Изменить счёт" : "Внести счёт") : "Засчитать счёт";
+  const adminExtra = myTeam && admin ? `<button class="live-btn is-ghost live-score-btn" type="button" data-score-match="${m.id}" data-as-admin="1">Как админ</button>` : "";
+  return `${hint}<div class="live-actions"><button class="live-btn live-score-btn" type="button" data-score-match="${m.id}" data-as-admin="${myTeam ? "" : "1"}">${label}</button>${adminExtra}</div>`;
 }
 function openScoreForm(btn) {
   const card = btn.closest(".live-match");
@@ -443,8 +508,8 @@ async function loadLiveBracket() {
 }
 function switchLiveFormat(fmt) {
   state.liveFmt = fmt;
-  liveTab5x5.classList.toggle("is-active", fmt === "5x5");
-  liveTab2x2.classList.toggle("is-active", fmt === "2x2");
+  liveTab5x5.classList.toggle("is-current", fmt === "5x5");
+  liveTab2x2.classList.toggle("is-current", fmt === "2x2");
   loadLiveBracket();
 }
 // FACEIT room: created by hand in the Hub, then the link is saved so both teams see it.
@@ -466,275 +531,285 @@ function openFaceitRoomForm(btn) {
 }
 
 // ── RENDER ──
-function renderTop(items) {
-  if (!topListNode) return;
-  if (!items.length) { topListNode.innerHTML = "<li>Пока нет приглашений</li>"; return; }
-  topListNode.innerHTML = items.map((item, i) => {
-    const name = item.username ? `@${item.username}` : item.name;
-    const rank = item.rank ? `<small>${escapeHtml(item.rank.icon)} ${escapeHtml(item.rank.title)}</small>` : "";
-    return `<li><strong>${i + 1}. ${escapeHtml(name)}${rank}</strong><span>${item.total}</span></li>`;
-  }).join("");
-}
-function renderRank(user) {
-  const rank = user.rank || {}; const progress = user.progress || {};
-  const score = Number(progress.score || rank.score || 0);
-  const nextScore = Number(rank.nextScore || score);
-  const minScore = Math.max(0, nextScore - Number(rank.remaining || 0));
-  const pct = rank.isMax ? 100 : Math.min(100, Math.round((Math.max(0, score - minScore) / Math.max(1, nextScore - minScore)) * 100));
-  if (rankTitleNode) rankTitleNode.textContent = `${rank.icon || "🥉"} ${rank.title || "Recruit"}`;
-  if (rankScoreNode) rankScoreNode.textContent = String(score);
-  if (rankMeterFillNode) rankMeterFillNode.style.width = `${pct}%`;
-  if (rankNextNode) rankNextNode.textContent = rank.isMax ? "Максимальный ранг." : `До ${rank.nextIcon || ""} ${rank.nextTitle || ""}: ${rank.remaining || 0}`;
-  if (rankInvitesNode) rankInvitesNode.textContent = String(progress.invites || 0);
-  if (rankCoinsNode) rankCoinsNode.textContent = String(progress.coins || 0);
-  if (rankVisitsNode) rankVisitsNode.textContent = String(progress.visits || 0);
-  if (headerCoinBalance) headerCoinBalance.textContent = String(progress.coins || 0);
-  if (coinNoteNode) coinNoteNode.textContent = `За каждого приглашённого: ${progress.inviteCoinReward || 20} монет.`;
-  if (rankHintText) rankHintText.textContent = rank.isMax ? "Максимальный ранг." : `Пригласи ещё ${rank.remaining || 0} и стань ${rank.nextTitle || ""}.`;
-  const invites = Number(progress.invites || 0);
-  if (clanGateProgress) clanGateProgress.style.width = `${Math.min(100, (invites / 10) * 100)}%`;
-  if (clanGateCount) clanGateCount.textContent = `${invites} / 10 приглашений`;
-  const p = document.querySelector("#home-missions-progress");
-  if (p) p.style.width = `${Math.min(100, (invites / 50) * 100)}%`;
-}
-function renderMissions(missions) {
-  const daily = missions.dailyReward || {}; const visit = missions.visitReward || {};
-  const streak = missions.streak || {}; const social = missions.social || {};
-  if (dailyRewardButton) { dailyRewardButton.disabled = !daily.canClaim; dailyRewardButton.textContent = daily.canClaim ? "🪙 Забрать награду" : "✓ Забрано · Завтра снова"; }
-  if (visitRewardButton) { visitRewardButton.disabled = !visit.canClaim; visitRewardButton.textContent = visit.canClaim ? "Забрать" : "Готово"; }
-  if (visitRewardStatus) visitRewardStatus.textContent = visit.canClaim ? "" : "До завтра";
-  const days = Number(streak.days || 0);
-  if (missionStreakNode) missionStreakNode.textContent = String(days);
-  if (missionStreakBig) missionStreakBig.textContent = String(days);
-  renderProfileStreak(streak);
-  streakMilestones.forEach(m => m.classList.toggle("is-reached", days >= Number(m.dataset.streak || 0)));
-  renderSocialMission(instagramRewardButton, instagramRewardStatus, social.instagram || {}, "Instagram");
-  renderSocialMission(discordRewardButton, discordRewardStatus, social.discord || {}, "Discord");
-  const r = document.querySelector("#home-missions-reward");
-  if (r) r.textContent = daily.canClaim ? "🔥 Daily Reward ждёт!" : visit.canClaim ? "Визит дня доступен" : "Всё забрано на сегодня";
-}
-function renderProfileStreak(streak) {
-  const days = Math.max(0, Number(streak.days || 0));
-  if (profileStreakDaysNode) profileStreakDaysNode.textContent = String(days);
-  if (profileStreakFillNode) profileStreakFillNode.style.width = `${Math.min(100, (days / 30) * 100)}%`;
-  profileStreakMarkers.forEach(m => m.classList.toggle("is-reached", days >= Number(m.dataset.day || 0)));
-}
-function renderSocialMission(button, node, mission, title) {
-  if (!button) return;
-  const s = mission.status || "new";
-  button.disabled = s === "pending" || s === "claimed";
-  if (s === "claimed") { button.textContent = "Получено"; if (node) node.textContent = `Награда за ${title} получена.`; }
-  else if (s === "pending") { button.textContent = "На проверке"; if (node) node.textContent = `~${mission.hoursLeft || 24} ч.`; }
-  else if (s === "ready") { button.textContent = "Получить 500"; if (node) node.textContent = "Можно забрать."; }
-  else { button.textContent = "Отправить"; if (node) node.textContent = ""; }
-}
-function formatXp(v) { return `${Number(v || 0)} XP`; }
-function renderClans(data) {
-  state.clans = data || {};
-  state.clanWeeklyTop = state.clans.weeklyTop || [];
-  state.clanMonthlyTop = state.clans.monthlyTop || [];
-  const access = state.clans.access || {}; const clan = state.clans.currentClan;
-  const canJoin = Boolean(access.canJoin); const canCreate = Boolean(access.canCreate);
-  if (clanGate) clanGate.hidden = canJoin;
-  if (clanCurrent) clanCurrent.hidden = !clan;
-  if (clanJoin) clanJoin.hidden = Boolean(clan);
-  if (createClanButton) createClanButton.disabled = !canCreate;
-  if (createClanNote) createClanNote.textContent = canCreate ? "Можно создать." : "С ранга Legend.";
-  if (joinClanCodeButton) joinClanCodeButton.disabled = !canJoin;
-  if (clan) renderCurrentClan(clan);
-  renderPublicClans(state.clans.publicClans || [], canJoin);
-  renderClanTopWidget(state.clanWeeklyTop);
-  showClanWeeklyTop();
-}
-function renderClanTopWidget(items) {
-  if (!clanTopListWidget) return;
-  if (!items.length) { clanTopListWidget.innerHTML = "<div style='padding:.75rem 1rem;font-size:.78rem;color:var(--muted)'>Кланов пока нет</div>"; return; }
-  const places = ["gold", "silver", "bronze"];
-  clanTopListWidget.innerHTML = items.slice(0, 3).map((c, i) =>
-    `<div class="clan-top-row"><div class="clan-top-place ${places[i] || ''}">${i + 1}</div><div class="clan-top-avatar">${c.name.slice(0, 2).toUpperCase()}</div><div class="clan-top-info"><h5>${escapeHtml(c.name)}</h5><p>LVL ${c.level?.level || 1} · ${c.membersCount || 0} уч.</p></div><div class="clan-top-xp">${formatXp(c.periodXp || c.weeklyXp)}</div></div>`
-  ).join("");
-}
-function renderCurrentClan(clan) {
-  if (clanNameNode) clanNameNode.textContent = clan.name || "Клан";
-  if (clanLevelNode) clanLevelNode.textContent = `LVL ${clan.level?.level || 1}`;
-  if (clanSlotsNode) clanSlotsNode.textContent = `${clan.membersCount || 0}/${clan.level?.slots || 5}`;
-  if (clanWeeklyXpNode) clanWeeklyXpNode.textContent = formatXp(clan.weeklyXp);
-  if (clanMonthlyXpNode) clanMonthlyXpNode.textContent = formatXp(clan.monthlyXp);
-  if (clanTotalXpNode) clanTotalXpNode.textContent = formatXp(clan.totalXp);
-  const lv = clan.level || {};
-  const pct = lv.isMax ? 100 : Math.min(100, ((Number(clan.totalXp || 0) - Number(lv.xp || 0)) / Math.max(1, Number(lv.nextXp || lv.xp || 1) - Number(lv.xp || 0))) * 100);
-  if (clanLevelFillNode) clanLevelFillNode.style.width = `${pct}%`;
-  if (clanNextLevelNode) clanNextLevelNode.textContent = lv.isMax ? "Макс." : `До ${lv.nextLevel}: ${lv.remaining || 0} XP`;
-  renderClanChest(clan); renderClanContribution(clan); renderClanMembers(clan.members || []);
-  if (clanCodeNode) clanCodeNode.textContent = clan.code || "";
-}
-function renderClanChest(clan) {
-  const chest = clan.chest || {}; const reached = chest.reached; const next = chest.next;
-  if (clanChestTitleNode) clanChestTitleNode.textContent = reached ? `Достигнут ${reached.title}` : "Сундук ещё не достигнут";
-  if (clanChestXpNode) clanChestXpNode.textContent = formatXp(clan.weeklyXp);
-  if (clanChestFillNode) clanChestFillNode.style.width = `${Math.min(100, (Number(clan.weeklyXp || 0) / 3500) * 100)}%`;
-  clanChestMarkers.forEach(m => {
-    const c = (chest.chests || []).find(i => i.key === m.dataset.chest);
-    m.classList.toggle("is-reached", Boolean(c && Number(clan.weeklyXp || 0) >= Number(c.xp) && Number(clan.membersCount || 0) >= Number(c.members)));
-  });
-  if (next && clanChestNoteNode) {
-    const parts = [];
-    if (chest.missingXp) parts.push(`${chest.missingXp} XP`);
-    if (chest.missingMembers) parts.push(`${chest.missingMembers} уч.`);
-    clanChestNoteNode.textContent = parts.length ? `До ${next.title}: ${parts.join(" и ")}.` : `Достигнут ${next.title}.`;
-  } else if (clanChestNoteNode) clanChestNoteNode.textContent = "Копите XP.";
-}
-function renderClanContribution(clan) {
-  const daily = clan.dailyGoal || {}; const me = clan.me || {};
-  if (clanDailyGoalNode) clanDailyGoalNode.textContent = `${Math.min(Number(daily.checked || 0), Number(daily.target || 3))}/${daily.target || 3}`;
-  if (clanCheckinButton) { clanCheckinButton.disabled = Boolean(clan.checkedToday); clanCheckinButton.textContent = clan.checkedToday ? "Готово" : "Отметиться"; }
-  if (clanCheckinStatus) clanCheckinStatus.textContent = clan.checkedToday ? "Уже отмечен." : `+10 XP. Цель: ${daily.target || 3} уч. = +${daily.reward || 50} XP.`;
-  if (clanMyRoleNode) clanMyRoleNode.textContent = me.role === "leader" ? "Лидер" : "Участник";
-  if (clanMyWeeklyNode) clanMyWeeklyNode.textContent = formatXp(me.weeklyXp);
-  if (clanMyTotalNode) clanMyTotalNode.textContent = formatXp(me.totalXp);
-  if (clanMyCheckinsNode) clanMyCheckinsNode.textContent = String(me.checkins || 0);
-  if (clanMyActiveNode) clanMyActiveNode.textContent = me.isChestActive ? "Активен" : `+${me.needsForChest || 50} XP`;
-}
-function renderClanMembers(members) {
-  if (!clanMembersList) return;
-  if (!members.length) { clanMembersList.innerHTML = "<li>Пока нет</li>"; return; }
-  clanMembersList.innerHTML = members.map((m, i) =>
-    `<li><strong>${i + 1}. ${escapeHtml(m.name)}</strong><span>${formatXp(m.weeklyXp)} · ${m.checkins || 0} check-in</span></li>`
-  ).join("");
-}
-function renderPublicClans(clans, canJoin) {
-  if (!publicClansList) return;
-  if (!clans.length) { publicClansList.innerHTML = "<p class=\"panel-note\">Публичных кланов нет.</p>"; return; }
-  publicClansList.innerHTML = clans.map(c => {
-    const full = Number(c.membersCount || 0) >= Number(c.level?.slots || 5);
-    const dis = !canJoin || full ? "disabled" : "";
-    const txt = !canJoin ? "С Rookie" : full ? "Нет мест" : "Вступить";
-    return `<article class="public-clan-card"><div><strong>${escapeHtml(c.name)}</strong><span>LVL ${c.level?.level || 1} · ${c.membersCount || 0}/${c.level?.slots || 5} · ${formatXp(c.weeklyXp)}</span></div><button type="button" data-clan-id="${c.id}" ${dis}>${txt}</button></article>`;
-  }).join("");
-}
-function renderClanTop(items) {
-  if (!clanTopList) return;
-  if (!items.length) { clanTopList.innerHTML = "<li>Пока нет</li>"; return; }
-  clanTopList.innerHTML = items.map((c, i) =>
-    `<li><strong>${i + 1}. ${escapeHtml(c.name)}<small>LVL ${c.level?.level || 1} · ${c.membersCount || 0} уч.</small></strong><span>${formatXp(c.periodXp || c.weeklyXp)}</span></li>`
-  ).join("");
-}
 function renderLeague(data) {
   state.league = data || {};
+  if (state.league.nextBracketAt) state.nextBracketAt = state.league.nextBracketAt;
   const user = state.league.user || {};
   if (leagueRoleNode) leagueRoleNode.textContent = user.isAdmin ? "Админ" : user.role === "captain" ? "Капитан" : "Игрок";
   if (leagueXpNode) leagueXpNode.textContent = `${Number(user.xp || 0)} XP`;
   if (leagueRegisterFaceit) leagueRegisterFaceit.value = user.faceitNickname || "";
   document.body.classList.toggle("has-league-admin", Boolean(user.isAdmin));
-  if (faceitHubBanner) { faceitHubBanner.hidden = !user.faceitHubUrl; if (user.faceitHubUrl && faceitHubLink) faceitHubLink.href = user.faceitHubUrl; }
+  if (faceitHubBanner) { faceitHubBanner.hidden = !user.faceitHubUrl; faceitHubBanner.dataset.url = user.faceitHubUrl || ""; }
   state.myLeagueTeamIds = (state.league.myTeams || []).filter(t => t.status === "active").map(t => Number(t.id));
   renderLeagueNextStep(user, state.league.myTeams || []);
-  renderLeagueJoinAccess(user);
   renderLeagueSeasons(state.league.seasons || []);
   renderLeagueMyTeam(state.league.myTeams || []);
   renderLeagueTeams(state.league.teams || []);
   renderLeagueStandings();
   renderLeaguePending(state.league.pendingTeams || [], Boolean(user.isAdmin));
   selectSeriesFormat(state.selectedLeagueFormat);
-  syncLeagueTeamFormat();
+  renderHomeSeries();
+}
+// Captain puts a ready team into this week's bracket.
+async function enterWeeklyTournament(format) {
+  leagueNextButton.disabled = true;
+  try {
+    const result = await postApi("/api/bracket/register", { format });
+    tg?.HapticFeedback?.notificationOccurred("success");
+    setStatus(result.message || "Команда записана.");
+    renderLeague(await api("/api/league"));
+  } catch (err) {
+    tg?.HapticFeedback?.notificationOccurred("error");
+    setStatus(errorMessage(err, "Не удалось записать команду."));
+  } finally { leagueNextButton.disabled = false; }
+}
+// One clear next action, based on where the player is in the tournament.
+function setNextStep(title, note, button, target) {
+  leagueNextTitle.textContent = title;
+  leagueNextNote.textContent = note;
+  leagueNextButton.hidden = !button;
+  leagueNextButton.textContent = button || "";
+  leagueNextButton.dataset.label = button || "";
+  leagueNextButton.dataset.target = target || "";
 }
 function renderLeagueNextStep(user, teams) {
   if (!leagueNextTitle) return;
-  const hasFaceit = Boolean((user.faceitNickname || "").trim());
-  const hasTeam = Boolean(teams.length);
-  if (!hasFaceit) { leagueNextTitle.textContent = "Укажи FACEIT nickname"; leagueNextNote.textContent = "Матчи турнира проходят через FACEIT Hub."; leagueNextButton.textContent = "Указать"; leagueNextButton.dataset.target = "register"; return; }
-  if (!hasTeam) { leagueNextTitle.textContent = "Вступи или создай команду"; leagueNextNote.textContent = "Есть код капитана? Введи его. Хочешь собрать состав — создай заявку."; leagueNextButton.textContent = "Открыть заявку"; leagueNextButton.dataset.target = "register"; return; }
-  leagueNextTitle.textContent = "Команда готова"; leagueNextNote.textContent = "Проверь состав, пригласи игроков или смотри таблицу."; leagueNextButton.textContent = "Таблица"; leagueNextButton.dataset.target = "table";
-}
-function renderLeagueJoinAccess(user) {
-  if (!leagueJoinForm) return;
-  const hasFaceit = Boolean((user.faceitNickname || "").trim());
-  leagueJoinForm.hidden = !hasFaceit;
-  if (leagueJoinNote) leagueJoinNote.textContent = hasFaceit ? "Введи код капитана." : "Сначала укажи FACEIT nickname.";
+  if (!(user.faceitNickname || "").trim()) return setNextStep("Зарегистрируйся", "Укажи ник FACEIT, потом вступи в команду или создай свою. Это займёт минуту.", "Начать регистрацию", "register");
+  const team = teams.find(t => t.status !== "rejected");
+  if (!team) {
+    if (teams.length) return setNextStep("Заявку отклонили", "Можно подать новую заявку или вступить в другую команду.", "Подать заявку", "register");
+    return setNextStep("Найди команду", "Вступи по коду капитана или создай свою команду.", "Продолжить", "register");
+  }
+  const me = (team.members || []).find(m => Number(m.tgId) === Number(state.myTgId));
+  const isCaptain = Boolean(me && Number(me.id) === Number(team.captainId));
+  const count = team.members?.length || 0;
+  const max = Number(team.maxMembers || 0);
+  const full = max && count >= max;
+  const invite = isCaptain && !full ? ["Пригласить игроков", `invite:${team.id}`] : [null, null];
+  if (team.weekEntry === "active") return setNextStep("Ваш турнир идёт", "Смотри пары в сетке и вноси счёт после матча.", "Сетка LIVE", "live");
+  if (team.weekEntry === "registered") return setNextStep("Команда записана на эту неделю", "Запись закрывается в воскресенье в 23:59, сетка появится в понедельник в 04:00 (нужно минимум 4 команды).", "Сетка LIVE", "live");
+  if (team.weekEntry === "reserve") return setNextStep("Команда в резерве", "В сетке этой недели не хватило мест — запишитесь на следующую.", "Сетка LIVE", "live");
+  if (team.status === "pending") return setNextStep("Заявка на проверке", `Админ проверит команду «${team.name}». ${full ? "Состав собран." : `Пока собирай состав: ${count} из ${max}.`}`, ...invite);
+  if (!full) return setNextStep(`Собери состав: ${count} из ${max}`, isCaptain ? "Отправь игрокам код команды — они вступят через «Заявку»." : "Капитан ещё добирает игроков.", ...invite);
+  if (isCaptain) return setNextStep("Запиши команду на турнир недели", "Состав собран. Запись до воскресенья 23:59, сетка — в понедельник в 04:00.", "Записаться на турнир", `enter:${team.format}`);
+  return setNextStep("Состав собран", "Капитан должен записать команду на турнир этой недели.", null, null);
 }
 function showLeagueSection(name) {
+  const entering = name === "register" && document.querySelector("#league-register-section:not(.is-active)");
+  state.leagueSection = name;
   leagueTabs.forEach(b => b.classList.toggle("is-current", b.dataset.leagueSection === name));
   leagueSections.forEach(s => s.classList.toggle("is-active", s.id === `league-${name}-section`));
+  if (state.activeView === leagueView) renderSubnav(groupOf(leagueView), leagueView);
+  if (entering) wizardStart();
 }
 function selectSeriesFormat(format) {
   state.selectedLeagueFormat = format === "2x2" ? "2x2" : "5x5";
-  if (leagueTeamFormat) leagueTeamFormat.value = state.selectedLeagueFormat;
-  const isDuo = state.selectedLeagueFormat === "2x2";
-  if (seriesSelectedTitle) seriesSelectedTitle.textContent = isDuo ? "Duo Strike" : "Full Squad Challenge";
-  if (seriesSelectedBadge) seriesSelectedBadge.textContent = isDuo ? "⚡ 2×2" : "🛡️ 5×5";
-  document.body.classList.toggle("series-duo", isDuo);
-  syncLeagueTeamFormat();
+  document.querySelectorAll(".wizard-format").forEach(b => b.classList.toggle("is-selected", b.dataset.format === state.selectedLeagueFormat));
 }
 function openSeriesRegistration(format) { selectSeriesFormat(format); showLeagueSection("register"); }
 function leagueStatusLabel(s) {
   return { registration: "Набор", active: "Идёт", finished: "Завершён", pending: "На проверке", rejected: "Отклонена", played: "Сыгран" }[s] || s || "—";
 }
+// Format rows show the live season status ("Набор", "Идёт") next to the format facts.
 function renderLeagueSeasons(seasons) {
-  if (!leagueSeasonsNode) return;
-  if (!seasons.length) { leagueSeasonsNode.innerHTML = "<span><strong>Скоро</strong></span>"; return; }
-  leagueSeasonsNode.innerHTML = seasons.map(s => `<span><strong>${escapeHtml(s.formatTitle || s.gameTitle)}</strong><small>${escapeHtml(leagueStatusLabel(s.status))}</small></span>`).join("");
+  const facts = { "5x5": "5 игроков · приз 8 ч игры", "2x2": "2 игрока · приз 4 ч игры" };
+  document.querySelectorAll("[data-format-sub]").forEach(node => {
+    const season = seasons.find(x => x.format === node.dataset.formatSub);
+    node.textContent = `${season ? leagueStatusLabel(season.status) + " · " : ""}${facts[node.dataset.formatSub]}`;
+  });
 }
 function renderLeagueMyTeam(teams) {
   if (!leagueMyTeamNode) return;
-  if (!teams.length) { leagueMyTeamNode.innerHTML = "<p class=\"panel-note\">Нет команды.</p>"; return; }
+  const block = document.querySelector("#league-my-team-block");
+  if (block) block.hidden = !teams.length;
+  if (!teams.length) {
+    leagueMyTeamNode.innerHTML = `<button class="home-row" type="button" data-color="peach" data-go-sub="register"><span class="home-row-icon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="home-row-text"><strong>Пока без команды</strong><small>Вступи по коду или создай свою</small></span><span class="home-row-arrow" aria-hidden="true">›</span></button>`;
+    return;
+  }
   leagueMyTeamNode.innerHTML = teams.map(team => {
-    const full = (team.members?.length || 0) >= Number(team.maxMembers || 99);
-    return `<article class="league-row league-team-row"><div><strong>${escapeHtml(team.name)}</strong><span>${escapeHtml(team.formatTitle || team.gameTitle)} · ${escapeHtml(leagueStatusLabel(team.status))} · ${team.members?.length || 0}/${team.maxMembers || "?"}</span></div><button class="league-invite-button" type="button" data-team-id="${team.id}" ${full ? "disabled" : ""}>${full ? "Заполнено" : "Пригласить"}</button></article>`;
+    const count = team.members?.length || 0;
+    const full = count >= Number(team.maxMembers || 99);
+    const captain = isTeamCaptain(team);
+    const action = !full ? `<span class="home-row-action">Пригласить</span>` : captain ? `<span class="home-row-arrow" aria-hidden="true">›</span>` : `<span class="home-row-badge">Состав полный</span>`;
+    const tag = full && !captain ? "div" : "button";
+    return `<${tag} class="home-row" ${tag === "button" ? `type="button" data-team-id="${team.id}"` : ""} data-color="peach">${teamIcon(team)}<span class="home-row-text"><strong>${escapeHtml(team.name)}</strong><small>${escapeHtml(team.formatTitle || team.gameTitle)} · ${escapeHtml(leagueStatusLabel(team.status))} · игроков ${count} из ${team.maxMembers || "?"}</small></span>${action}</${tag}>`;
   }).join("");
 }
+function isTeamCaptain(team) {
+  const me = (team.members || []).find(m => Number(m.tgId) === Number(state.myTgId));
+  return Boolean(me && Number(me.id) === Number(team.captainId));
+}
+// Teams of the format picked in the Таблица switch.
 function renderLeagueTeams(teams) {
   if (!leagueTeamsList) return;
-  if (!teams.length) { leagueTeamsList.innerHTML = "<p class=\"panel-note\">Команд нет.</p>"; return; }
-  leagueTeamsList.innerHTML = teams.map(t => `<article class="league-row"><div><strong>${escapeHtml(t.name)}</strong><span>${escapeHtml(t.formatTitle || t.gameTitle)} · ${escapeHtml(leagueStatusLabel(t.status))}</span></div><small>${t.members?.length || 0}</small></article>`).join("");
+  if (state.guest) {
+    const label = document.querySelector("#league-teams-label");
+    if (label) label.hidden = true;
+    leagueTeamsList.hidden = true;
+    return;
+  }
+  const fmt = (state.league?.standingTabs || []).find(t => t.key === state.leagueStandingTab)?.season?.format;
+  const list = fmt ? teams.filter(t => t.format === fmt) : teams;
+  const label = document.querySelector("#league-teams-label");
+  if (label) label.textContent = `Команды · ${list.length}`;
+  leagueTeamsList.innerHTML = list.length
+    ? list.map(t => `<div class="home-row" data-color="pink">${teamIcon(t)}<span class="home-row-text"><strong>${escapeHtml(t.name)}</strong><small>${escapeHtml(leagueStatusLabel(t.status))} · игроков ${t.members?.length || 0} из ${t.maxMembers || "?"}</small></span></div>`).join("")
+    : `<div class="home-row"><span class="home-row-text"><strong>Пока нет команд</strong><small>Стань первым — подай заявку во вкладке «Заявка»</small></span></div>`;
+}
+// Team logo, or the first letter of the name on a tile.
+function teamAvatar(team) {
+  return team?.logoUrl ? `<img src="${escapeHtml(team.logoUrl)}" alt="" loading="lazy">` : `<i>${escapeHtml((team?.name || "?").trim().charAt(0).toUpperCase())}</i>`;
 }
 function renderLeagueStandings() {
+  if (state.guest && leagueStandingsList) {
+    document.querySelector("#league-podium").hidden = true;
+    leagueStandingsList.hidden = false;
+    leagueStandingsList.innerHTML = `<div class="table-empty"><svg class="table-empty-art" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 10h24v14a12 12 0 0 1-24 0z"/><path d="M20 14h-8a8 8 0 0 0 8 10M44 14h8a8 8 0 0 1-8 10M32 36v10M24 54h16l-2-8H26z"/></svg><strong>Рейтинг виден в Telegram</strong><small>Открой приложение через бота, чтобы увидеть команды и очки</small><button class="live-btn" type="button" data-open-url="https://t.me/HardPoint_bot">Открыть бота</button></div>`;
+    return;
+  }
   const tabs = state.league?.standingTabs || [];
   if (!tabs.length || !leagueStandingsTabs) return;
   if (!state.leagueStandingTab || !tabs.some(t => t.key === state.leagueStandingTab)) state.leagueStandingTab = state.league?.defaultStandingTab || tabs[0].key;
-  leagueStandingsTabs.innerHTML = tabs.map(t => `<button type="button" data-standing-tab="${escapeHtml(t.key)}" class="${t.key === state.leagueStandingTab ? "is-current" : ""}">${escapeHtml(t.title)}</button>`).join("");
+  leagueStandingsTabs.innerHTML = tabs.map(t => `<button type="button" data-standing-tab="${escapeHtml(t.key)}" class="${t.key === state.leagueStandingTab ? "is-current" : ""}">${escapeHtml(t.season?.formatTitle || t.title)}</button>`).join("");
   const active = tabs.find(t => t.key === state.leagueStandingTab) || tabs[0];
   const season = active.season;
-  if (!season) { if (leagueStandingsMeta) leagueStandingsMeta.innerHTML = ""; if (leagueStandingsList) leagueStandingsList.innerHTML = ""; return; }
-  if (leagueStandingsMeta) leagueStandingsMeta.innerHTML = `<strong>${escapeHtml(season.name || active.title)}</strong><span>${escapeHtml(leagueStatusLabel(season.status))} · команд: ${season.teamsRegistered || 0}</span>`;
   const items = active.standings || [];
-  if (!leagueStandingsList) return;
-  if (!items.length || season.status === "registration") { leagueStandingsList.innerHTML = `<li>🎮 Зарегистрировано: ${season.teamsRegistered || 0}</li>`; return; }
-  leagueStandingsList.innerHTML = items.map(item => {
-    const trend = item.trend === "new" ? "NEW" : item.trend === "0" ? "—" : Number(item.trend || 0) > 0 ? `▲${item.trend}` : `▼${Math.abs(Number(item.trend))}`;
-    return `<li class="${item.isCurrentUserTeam ? "is-current-team" : ""}"><strong>${item.place}. ${escapeHtml(item.name)}<small>${trend} · И ${item.played} В ${item.wins} П ${item.losses}</small></strong><span>${item.points}</span></li>`;
-  }).join("");
+  if (leagueStandingsMeta) leagueStandingsMeta.textContent = season ? `Рейтинг · ${leagueStatusLabel(season.status)}` : "Рейтинг";
+  const podium = document.querySelector("#league-podium");
+  if (!season || !items.length || season.status === "registration") {
+    podium.hidden = true;
+    leagueStandingsList.hidden = false;
+    const reg = season?.teamsRegistered || 0;
+    leagueStandingsList.innerHTML = `<div class="table-empty"><svg class="table-empty-art" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 10h24v14a12 12 0 0 1-24 0z"/><path d="M20 14h-8a8 8 0 0 0 8 10M44 14h8a8 8 0 0 1-8 10M32 36v10M24 54h16l-2-8H26z"/></svg><strong>Рейтинг появится после первых матчей</strong><small>Сейчас идёт набор · ${reg} ${plural(reg, "команда", "команды", "команд")}</small><button class="live-btn" type="button" data-league-go="register">Подать заявку</button></div>`;
+  } else {
+    // Top 3 as a podium (2 · 1 · 3), everyone else as rows below.
+    const top = items.length >= 3 ? items.slice(0, 3) : [];
+    podium.hidden = !top.length;
+    const crown = `<svg class="podium-crown" viewBox="0 0 24 16" aria-hidden="true"><path d="M2 14 1 3l6 5 5-7 5 7 6-5-1 11z"/></svg>`;
+    podium.innerHTML = `<div class="podium-row">${[top[1], top[0], top[2]].filter(Boolean).map(item => `
+      <div class="podium-col is-p${item.place}${item.isCurrentUserTeam ? " is-mine" : ""}">
+        ${item.place === 1 ? crown : ""}
+        <div class="podium-avatar">${teamAvatar(item)}<span class="podium-medal">${item.place}</span></div>
+        <strong class="podium-name">${escapeHtml(item.name)}</strong>
+        <span class="podium-pts"><b>${item.points}</b> очк.</span>
+        <div class="podium-base"><span>${item.wins}–${item.losses}</span></div>
+      </div>`).join("")}</div>`;
+    leagueStandingsList.hidden = items.length <= top.length;
+    leagueStandingsList.innerHTML = items.slice(top.length).map(item => {
+      const trend = item.trend === "new" ? "новая" : item.trend === "0" ? "" : Number(item.trend || 0) > 0 ? `▲${item.trend}` : `▼${Math.abs(Number(item.trend))}`;
+      return `<div class="home-row standing-row${item.isCurrentUserTeam ? " is-mine" : ""}"><span class="standing-place${item.place <= 3 ? " is-top" : ""}">${item.place}</span><span class="standing-avatar">${teamAvatar(item)}</span><span class="home-row-text"><strong>${escapeHtml(item.name)}</strong><small>${item.wins}–${item.losses} · игр ${item.played}${trend ? " · " + trend : ""}</small></span><span class="standing-points"><b>${item.points}</b><small>очк.</small></span></div>`;
+    }).join("");
+  }
+  renderLeagueTeams(state.league?.teams || []);
 }
 function renderLeaguePending(items, isAdmin) {
   if (!leagueAdminPanel) return;
   leagueAdminPanel.hidden = !isAdmin; if (leagueAdminEmpty) leagueAdminEmpty.hidden = isAdmin;
   if (!isAdmin || !leaguePendingList) return;
-  if (!items.length) { leaguePendingList.innerHTML = "<p class=\"panel-note\">Нет заявок.</p>"; return; }
-  leaguePendingList.innerHTML = items.map(t => `<article class="league-row league-admin-row"><div><strong>${escapeHtml(t.name)}</strong><span>${escapeHtml(t.formatTitle || t.gameTitle)} · ${escapeHtml(t.captainName || "-")}</span></div><div class="league-admin-actions"><button type="button" data-team-id="${t.id}" data-status="active">Принять</button><button type="button" data-team-id="${t.id}" data-status="rejected">Отклонить</button></div></article>`).join("");
+  if (!items.length) { leaguePendingList.innerHTML = `<div class="home-row"><span class="home-row-text"><strong>Новых заявок нет</strong><small>Когда капитан подаст заявку, она появится здесь</small></span></div>`; return; }
+  leaguePendingList.innerHTML = items.map(t => `<div class="home-row admin-row"><span class="home-row-text"><strong>${escapeHtml(t.name)}</strong><small>${escapeHtml(t.formatTitle || t.gameTitle)} · капитан ${escapeHtml(t.captainName || "-")}</small></span><span class="admin-actions"><button type="button" class="live-btn" data-team-id="${t.id}" data-status="active">Принять</button><button type="button" class="live-btn is-ghost" data-team-id="${t.id}" data-status="rejected">Отклонить</button></span></div>`).join("");
+}
+// ── REGISTRATION WIZARD: FACEIT → join or create → done, one screen at a time ──
+const WIZARD_STEPS = { faceit: [1, "FACEIT аккаунт"], choice: [2, "Как будешь играть?"], join: [3, "Вступить по коду"], create: [3, "Новая команда"], done: [3, "Готово"] };
+const wizard = { step: "faceit", history: [] };
+const wizardBackButton = document.querySelector("#wizard-back");
+function wizardGo(step, push = true) {
+  if (push && wizard.step !== step) wizard.history.push(wizard.step);
+  wizard.step = step;
+  document.querySelectorAll("#league-register-section .wizard-step").forEach(el => { el.hidden = el.dataset.step !== step; });
+  const [num, title] = WIZARD_STEPS[step];
+  document.querySelector("#wizard-step-label").textContent = step === "done" ? "Регистрация" : `Шаг ${num} из 3`;
+  document.querySelector("#wizard-title").textContent = title;
+  document.querySelectorAll("#wizard-pips span").forEach((p, i) => p.classList.toggle("is-active", i < num));
+  wizardBackButton.hidden = step === "done";
+  if (step === "choice") document.querySelector("#wizard-faceit-name").textContent = state.league?.user?.faceitNickname || "—";
+  if (step === "create") selectSeriesFormat(state.selectedLeagueFormat);
+  window.scrollTo({ top: 0 });
+  updateFieldCounts();
+  document.querySelector(`.wizard-step[data-step="${step}"] input`)?.focus({ preventScroll: true });
+}
+function wizardBack() {
+  const prev = wizard.history.pop();
+  if (prev) wizardGo(prev, false); else showLeagueSection("overview");
+  tg?.HapticFeedback?.selectionChanged();
+}
+function wizardStart() {
+  wizard.history = [];
+  const hasFaceit = Boolean((state.league?.user?.faceitNickname || "").trim());
+  if (leagueRegisterFaceit) leagueRegisterFaceit.value = state.league?.user?.faceitNickname || "";
+  if (faceitVerifyStatus) faceitVerifyStatus.textContent = "";
+  if (leagueJoinNote) leagueJoinNote.textContent = "";
+  wizardGo(hasFaceit ? "choice" : "faceit", false);
+}
+function wizardDone(title, note, inviteCode) {
+  document.querySelector("#wizard-done-title").textContent = title;
+  document.querySelector("#wizard-done-note").textContent = note;
+  document.querySelector("#wizard-done-invite").hidden = !inviteCode;
+  document.querySelector("#wizard-done-code").textContent = inviteCode || "";
+  document.querySelector("#wizard-done-start").hidden = false;
+  wizard.history = [];
+  wizardGo("done", false);
+}
+function setBusy(button, busy, idleText) {
+  if (!button) return;
+  button.disabled = busy;
+  button.textContent = busy ? "Подождите..." : idleText;
 }
 async function leagueRegister() {
-  if (!leagueRegisterButton) return; leagueRegisterButton.disabled = true;
   const faceitNick = leagueRegisterFaceit?.value.trim() || "";
-  if (faceitNick && faceitVerifyStatus) {
-    faceitVerifyStatus.textContent = "Проверяем FACEIT...";
-    try {
-      const r = await api(`/api/faceit/verify?nickname=${encodeURIComponent(faceitNick)}`);
-      if (!r.ok) { faceitVerifyStatus.textContent = `❌ Ник «${faceitNick}» не найден`; leagueRegisterButton.disabled = false; return; }
-      faceitVerifyStatus.textContent = `✅ ${r.player.nickname} · Level ${r.player.skillLevel} · ELO ${r.player.faceitElo}`;
-    } catch { if (faceitVerifyStatus) faceitVerifyStatus.textContent = "⚠️ Не удалось проверить"; }
-  }
-  try { const result = await postApi("/api/league/register", { game: "cs2", nick: faceitNick, faceitNick }); renderLeague(result.league || {}); setStatus("Данные сохранены."); }
-  catch { setStatus("Не удалось сохранить."); }
-  finally { leagueRegisterButton.disabled = false; }
+  if (!faceitNick) { faceitVerifyStatus.textContent = "Напиши ник, под которым играешь на FACEIT."; leagueRegisterFaceit.focus(); return; }
+  setBusy(leagueRegisterButton, true, "Дальше →");
+  faceitVerifyStatus.textContent = "Проверяем ник на FACEIT...";
+  try {
+    const r = await api(`/api/faceit/verify?nickname=${encodeURIComponent(faceitNick)}`);
+    if (!r.ok) {
+      faceitVerifyStatus.textContent = `Ник «${faceitNick}» не найден на FACEIT. Проверь написание.`;
+      tg?.HapticFeedback?.notificationOccurred("error");
+      setBusy(leagueRegisterButton, false, "Дальше →");
+      return;
+    }
+    faceitVerifyStatus.textContent = `✓ ${r.player.nickname} · Level ${r.player.skillLevel} · ELO ${r.player.faceitElo}`;
+  } catch { faceitVerifyStatus.textContent = ""; }
+  try {
+    const result = await postApi("/api/league/register", { game: "cs2", nick: faceitNick, faceitNick });
+    renderLeague(result.league || {});
+    tg?.HapticFeedback?.notificationOccurred("success");
+    wizardGo("choice");
+  } catch (err) {
+    faceitVerifyStatus.textContent = errorMessage(err, "Не удалось сохранить. Попробуй ещё раз.");
+  } finally { setBusy(leagueRegisterButton, false, "Дальше →"); }
+}
+async function leagueJoinTeam() {
+  const code = leagueJoinCodeInput?.value.trim() || "";
+  if (!code) { leagueJoinNote.textContent = "Введи код от капитана."; leagueJoinCodeInput.focus(); return; }
+  setBusy(leagueJoinButton, true, "Вступить в команду");
+  try {
+    const result = await postApi("/api/league/team/join", { invite_code: code });
+    leagueJoinCodeInput.value = ""; leagueJoinNote.textContent = "";
+    renderLeague(result.league || {});
+    tg?.HapticFeedback?.notificationOccurred("success");
+    wizardDone(`Ты в команде «${result.team?.name || ""}»`, "Капитан увидит тебя в составе. Сетка турнира появится в понедельник в 04:00.");
+  } catch (err) {
+    tg?.HapticFeedback?.notificationOccurred("error");
+    leagueJoinNote.textContent = errorMessage(err, "Код не подошёл. Проверь его у капитана.");
+  } finally { setBusy(leagueJoinButton, false, "Вступить в команду"); }
 }
 async function leagueCreateTeam() {
-  if (!leagueCreateTeamButton) return; leagueCreateTeamButton.disabled = true;
-  try { const result = await postApi("/api/league/team", { game: "cs2", format: leagueTeamFormat.value, name: leagueTeamName.value.trim() }); if (leagueTeamName) leagueTeamName.value = ""; renderLeague(result.league || {}); setStatus("Заявка отправлена."); }
-  catch { setStatus("Не удалось."); }
-  finally { syncLeagueTeamFormat(); }
-}
-function syncLeagueTeamFormat() {
-  if (leagueTeamFormatWrap) leagueTeamFormatWrap.hidden = false;
-  if (leagueCreateTeamButton) leagueCreateTeamButton.disabled = !leagueTeamFormat?.value;
+  const name = leagueTeamName?.value.trim() || "";
+  const note = document.querySelector("#league-create-note");
+  if (!name) { note.textContent = "Придумай название команды."; leagueTeamName.focus(); return; }
+  setBusy(leagueCreateTeamButton, true, "Подать заявку");
+  try {
+    const result = await postApi("/api/league/team", { game: "cs2", format: state.selectedLeagueFormat, name });
+    leagueTeamName.value = "";
+    renderLeague(result.league || {});
+    const team = (result.league?.myTeams || []).filter(t => t.name === name).sort((a, z) => Number(z.id) - Number(a.id))[0];
+    tg?.HapticFeedback?.notificationOccurred("success");
+    wizardDone("Заявка отправлена", `Команда «${name}» (${state.selectedLeagueFormat === "2x2" ? "2×2" : "5×5"}) на проверке у админа. А пока позови игроков — отправь им этот код:`, team?.inviteToken);
+  } catch (err) {
+    tg?.HapticFeedback?.notificationOccurred("error");
+    note.textContent = errorMessage(err, "Не удалось отправить заявку. Попробуй ещё раз.");
+  } finally { setBusy(leagueCreateTeamButton, false, "Подать заявку"); }
 }
 async function leagueUpdateTeam(teamId, status) {
   try { const result = await postApi("/api/league/team/status", { teamId, status }); renderLeague(result.league || {}); setStatus(status === "active" ? "Принята." : "Отклонена."); }
@@ -743,191 +818,167 @@ async function leagueUpdateTeam(teamId, status) {
 function openLeagueInvite(teamId) {
   const team = (state.league?.myTeams || []).find(t => Number(t.id) === Number(teamId));
   if (!team || !leagueInviteSheet) return;
+  state.sheetTeamId = team.id;
+  const full = (team.members?.length || 0) >= Number(team.maxMembers || 99);
+  document.querySelector("#team-sheet-name").textContent = team.name;
+  document.querySelector("#team-sheet-logo").innerHTML = team.logoUrl ? `<img src="${escapeHtml(team.logoUrl)}" alt="">` : TEAM_ICON;
+  document.querySelector("#team-sheet-logo-block").hidden = !isTeamCaptain(team);
+  document.querySelector("#team-logo-remove").hidden = !team.logoUrl;
+  document.querySelector("#team-logo-note").textContent = "";
+  document.querySelector("#team-sheet-invite-block").hidden = full;
   if (leagueInviteCodeNode) leagueInviteCodeNode.textContent = team.inviteToken;
   if (leagueCopyCodeButton) leagueCopyCodeButton.textContent = "Скопировать";
   leagueInviteSheet.hidden = false;
+}
+// Logo: shrink to a 256×256 square on the phone, then upload.
+function fileToLogo(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const size = 256;
+      const canvas = document.createElement("canvas");
+      canvas.width = size; canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      const side = Math.min(img.naturalWidth, img.naturalHeight);
+      ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
+      URL.revokeObjectURL(url);
+      let data = canvas.toDataURL("image/png");
+      if (data.length > 380000) data = canvas.toDataURL("image/jpeg", 0.85);
+      resolve(data);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("bad image")); };
+    img.src = url;
+  });
+}
+async function uploadTeamLogo(payload) {
+  const note = document.querySelector("#team-logo-note");
+  note.textContent = payload.remove ? "Убираем..." : "Загружаем...";
+  try {
+    const result = await postApi("/api/league/team/logo", { teamId: state.sheetTeamId, ...payload });
+    renderLeague(result.league || {});
+    tg?.HapticFeedback?.notificationOccurred("success");
+    openLeagueInvite(state.sheetTeamId);
+    document.querySelector("#team-logo-note").textContent = result.message || "Готово";
+  } catch (err) {
+    tg?.HapticFeedback?.notificationOccurred("error");
+    note.textContent = errorMessage(err, "Не удалось сохранить логотип.");
+  }
 }
 function closeLeagueInvite() { if (leagueInviteSheet) leagueInviteSheet.hidden = true; }
 async function copyLeagueInviteCode() {
   await navigator.clipboard.writeText(leagueInviteCodeNode?.textContent.trim() || "");
   if (leagueCopyCodeButton) { leagueCopyCodeButton.textContent = "Скопировано ✓"; setTimeout(() => { leagueCopyCodeButton.textContent = "Скопировать"; }, 2000); }
 }
-function shareLeagueInviteCode() {
-  const code = leagueInviteCodeNode?.textContent.trim() || "";
-  const url = `https://t.me/share/url?url=&text=${encodeURIComponent(`Вступай в команду HardPoint Series!\nКод: ${code}`)}`;
+function shareLeagueInviteCode(codeOverride) {
+  const code = (typeof codeOverride === "string" && codeOverride) || leagueInviteCodeNode?.textContent.trim() || "";
+  const url = `https://t.me/share/url?url=&text=${encodeURIComponent(`${T("Вступай в команду HardPoint Series!")}\n${T("Код:")} ${code}`)}`;
   if (tg?.openTelegramLink) tg.openTelegramLink(url); else window.open(url, "_blank");
-}
-async function leagueJoinTeam() {
-  if (!leagueJoinButton) return; leagueJoinButton.disabled = true; leagueJoinButton.textContent = "Проверяем...";
-  try { const result = await postApi("/api/league/team/join", { invite_code: leagueJoinCodeInput?.value.trim() || "" }); if (leagueJoinCodeInput) leagueJoinCodeInput.value = ""; renderLeague(result.league || {}); setStatus(`Ты в команде ${result.team?.name || ""}!`); showLeagueSection("overview"); }
-  catch (err) { if (leagueJoinNote) leagueJoinNote.textContent = errorMessage(err, "Не удалось."); }
-  finally { leagueJoinButton.disabled = false; leagueJoinButton.textContent = "Вступить"; }
 }
 
 // ── LOAD ──
 async function load() {
+  tg?.ready(); tg?.expand();
   loadClub();
   try {
-    tg?.ready(); tg?.expand();
-    const [me, weeklyTop, allTimeTop, clans, league] = await Promise.all([
-      api("/api/me"), api("/api/weekly-top"), api("/api/all-time-top"), api("/api/clans"), api("/api/league")
-    ]);
-    state.inviteLink = me.inviteLink;
-    state.weeklyTop = weeklyTop.top;
-    state.allTimeTop = allTimeTop.top;
+    const [me, league] = await Promise.all([api("/api/me"), api("/api/league")]);
     state.myTgId = me.user?.id;
-    if (inviteLinkNode) inviteLinkNode.textContent = me.inviteLink;
-    if (weeklyCountNode) weeklyCountNode.textContent = me.weeklyInvitedCount;
-    if (allTimeCountNode) allTimeCountNode.textContent = me.allTimeInvitedCount;
     if (clubLoginInput) clubLoginInput.value = me.user.clubLogin || "";
-    const displayName = me.user.username ? `@${me.user.username}` : (me.user.name || "Игрок");
-    if (homeUsernameNode) homeUsernameNode.textContent = displayName;
-    if (homeAvatarButton) homeAvatarButton.textContent = initialsFor(me.user.name || me.user.username || "HP");
-    renderRank(me.user); renderMissions(me.missions || {}); renderClans(clans); renderLeague(league);
-    showWeeklyTop(); showInitialView();
+    if (homeUsernameNode) homeUsernameNode.textContent = me.user.username ? `@${me.user.username}` : (me.user.name || "Игрок");
+    renderLeague(league);
   } catch {
-    if (inviteLinkNode) inviteLinkNode.textContent = "Откройте из Telegram.";
-    if (homeUsernameNode) homeUsernameNode.textContent = "@hardpoint";
-    if (homeAvatarButton) homeAvatarButton.textContent = "HP";
-    renderRank({ progress: {}, rank: {} }); renderMissions({}); renderClans({}); renderLeague({});
-    setStatus("Откройте из Telegram.");
-    showInitialView();
+    if (homeUsernameNode) homeUsernameNode.textContent = "гость";
+    state.guest = true;
+    renderLeague({});
+    setStatus("Откройте из Telegram, чтобы участвовать в турнирах.");
   }
-}
-async function refreshClans() { const c = await api("/api/clans"); renderClans(c); return c; }
-async function claimMission(mission) {
-  const buttons = { daily: dailyRewardButton, visit: visitRewardButton, instagram: instagramRewardButton, discord: discordRewardButton };
-  const button = buttons[mission]; if (!button) return; button.disabled = true;
-  try {
-    const result = await postApi("/api/missions/claim", { mission });
-    renderMissions(result.missions || {}); renderRank(result.user || {});
-    tg?.HapticFeedback?.notificationOccurred("success");
-    setStatus(result.message || `+${result.totalAwardedCoins || 0} HP Coins.`);
-  } catch { tg?.HapticFeedback?.notificationOccurred("error"); setStatus("Недоступно."); }
-  finally { if (button.textContent !== "✓ Забрано · Завтра снова" && button.textContent !== "Получено" && button.textContent !== "На проверке") button.disabled = false; }
-}
-function activateTab(active) {
-  [weeklyTab, allTimeTab].forEach(b => { if (!b) return; const on = b === active; b.classList.toggle("is-active", on); b.setAttribute("aria-selected", String(on)); b.style.color = on ? "#171714" : "var(--muted)"; b.style.background = on ? "var(--yellow)" : "transparent"; });
-}
-function showWeeklyTop() { activateTab(weeklyTab); if (topTitleNode) topTitleNode.textContent = "Топ недели"; renderTop(state.weeklyTop); }
-function showAllTimeTop() { activateTab(allTimeTab); if (topTitleNode) topTitleNode.textContent = "Топ за всё время"; renderTop(state.allTimeTop); }
-function activateClanTab(active) {
-  [clanWeeklyTab, clanMonthlyTab].forEach(b => { if (!b) return; const on = b === active; b.classList.toggle("is-active", on); b.setAttribute("aria-selected", String(on)); b.style.color = on ? "#171714" : "var(--muted)"; b.style.background = on ? "var(--yellow)" : "transparent"; });
-}
-function showClanWeeklyTop() { activateClanTab(clanWeeklyTab); if (clanTopTitleNode) clanTopTitleNode.textContent = "Топ недели"; renderClanTop(state.clanWeeklyTop); }
-function showClanMonthlyTop() { activateClanTab(clanMonthlyTab); if (clanTopTitleNode) clanTopTitleNode.textContent = "Топ месяца"; renderClanTop(state.clanMonthlyTop); }
-async function createClan() {
-  if (!createClanButton) return; createClanButton.disabled = true;
-  try { await postApi("/api/clans/create", { name: newClanNameInput.value.trim(), isPublic: newClanPublicInput.checked }); newClanNameInput.value = ""; await refreshClans(); setStatus("Клан создан."); }
-  catch { setStatus("Не удалось."); }
-  finally { if (createClanButton) createClanButton.disabled = !(state.clans?.access?.canCreate); }
-}
-async function joinClan(payload) {
-  if (!joinClanCodeButton) return; joinClanCodeButton.disabled = true;
-  try { await postApi("/api/clans/join", payload); await refreshClans(); setStatus("Ты в клане."); }
-  catch { setStatus("Не удалось."); }
-  finally { if (joinClanCodeButton) joinClanCodeButton.disabled = !(state.clans?.access?.canJoin); }
-}
-async function clanCheckIn() {
-  if (!clanCheckinButton) return; clanCheckinButton.disabled = true;
-  try { const r = await postApi("/api/clans/check-in", {}); await refreshClans(); setStatus(r.message || "Отметка."); }
-  catch { setStatus("Уже отметился."); }
+  showInitialView();
 }
 
 // ── EVENTS ──
-copyButton?.addEventListener("click", async () => { if (!state.inviteLink) return; await navigator.clipboard.writeText(state.inviteLink); tg?.HapticFeedback?.notificationOccurred("success"); setStatus("Ссылка скопирована."); });
-shareButton?.addEventListener("click", () => { if (!state.inviteLink) return; tg?.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(state.inviteLink)}&text=${encodeURIComponent("Заходи в HardPoint")}`); });
 saveLoginButton?.addEventListener("click", async () => { saveLoginButton.disabled = true; try { const r = await postApi("/api/club-login", { clubLogin: clubLoginInput.value.trim() }); clubLoginInput.value = r.clubLogin || ""; setStatus("Логин сохранён."); } catch { setStatus("Не удалось."); } finally { saveLoginButton.disabled = false; } });
 
-navHome.addEventListener("click", () => showView(homeView));
-navClub?.addEventListener("click", () => showView(clubView));
-homeClubCard?.addEventListener("click", () => showView(clubView));
-navSeries.addEventListener("click", () => showView(leagueView));
-navLive.addEventListener("click", () => showView(liveView));
-navEsport.addEventListener("click", () => showView(esportView));
-backButton.addEventListener("click", goBack);
-profileMenuButton.addEventListener("click", toggleProfileDropdown);
-homeAvatarButton?.addEventListener("click", () => showView(profileView));
-dropdownProfileButton?.addEventListener("click", () => showView(profileView));
-dropdownSettingsButton?.addEventListener("click", () => showView(profileView));
-profileInvitesButton?.addEventListener("click", () => showView(invitesView));
-profileMissionsButton?.addEventListener("click", () => showView(missionsView));
-profileClansButton?.addEventListener("click", () => showView(clansView));
-document.addEventListener("click", e => { if (!profileDropdown.contains(e.target) && !profileMenuButton.contains(e.target)) closeProfileDropdown(); });
-homeMissionsCard?.addEventListener("click", () => showView(missionsView));
-document.querySelector("#header-coins")?.addEventListener("click", () => showView(missionsView));
-homeSeriesCard?.addEventListener("click", () => showView(leagueView));
-homeLiveCard?.addEventListener("click", () => showView(liveView));
-weeklyTab?.addEventListener("click", showWeeklyTop);
-allTimeTab?.addEventListener("click", showAllTimeTop);
-clanWeeklyTab?.addEventListener("click", showClanWeeklyTop);
-clanMonthlyTab?.addEventListener("click", showClanMonthlyTop);
+document.querySelectorAll(".bottom-nav .nav-btn").forEach(b => b.addEventListener("click", () => { openGroup(b.dataset.group); tg?.HapticFeedback?.selectionChanged(); }));
+homeView?.addEventListener("click", e => {
+  const link = e.target.closest("[data-open-url]");
+  if (link) { openExternal(link.dataset.openUrl); return; }
+  const b = e.target.closest("[data-go]"); if (!b) return;
+  if (b.dataset.go === "register") { document.querySelector("#home-step-button")?.click(); return; }
+  if (b.dataset.go === "club") showView(clubView);
+  else if (b.dataset.go === "live") showView(liveView);
+  else { showView(leagueView); showLeagueSection("overview"); }
+  tg?.HapticFeedback?.selectionChanged();
+});
+// Home "Твой шаг" does the same as the button in Турниры.
+document.querySelector("#home-step-button")?.addEventListener("click", () => {
+  showView(leagueView);
+  if (leagueNextButton && !leagueNextButton.hidden) leagueNextButton.click(); else showLeagueSection("overview");
+});
 liveTab5x5?.addEventListener("click", () => switchLiveFormat("5x5"));
 liveTab2x2?.addEventListener("click", () => switchLiveFormat("2x2"));
 liveContent?.addEventListener("click", e => {
   const link = e.target.closest("[data-open-url]"); if (link) { openExternal(link.dataset.openUrl); return; }
   const scoreBtn = e.target.closest("button.live-score-btn"); if (scoreBtn) { openScoreForm(scoreBtn); return; }
-  const roomBtn = e.target.closest("button.live-faceit-btn"); if (roomBtn) openFaceitRoomForm(roomBtn);
+  const roomBtn = e.target.closest("button.live-faceit-btn"); if (roomBtn) { openFaceitRoomForm(roomBtn); return; }
+  if (e.target.closest("[data-live-register]")) { showView(leagueView); showLeagueSection("register"); }
 });
 leagueTabs.forEach(b => b.addEventListener("click", () => showLeagueSection(b.dataset.leagueSection)));
-leagueNextButton?.addEventListener("click", () => showLeagueSection(leagueNextButton.dataset.target || "register"));
-leagueActionJoin?.addEventListener("click", () => showLeagueSection("register"));
-leagueActionCreate?.addEventListener("click", () => showLeagueSection("register"));
-leagueActionTable?.addEventListener("click", () => showLeagueSection("table"));
+leagueStandingsList?.addEventListener("click", e => {
+  const link = e.target.closest("[data-open-url]"); if (link) { openExternal(link.dataset.openUrl); return; }
+  if (e.target.closest("[data-league-go]")) showLeagueSection("register");
+});
+leagueNextButton?.addEventListener("click", () => {
+  const target = leagueNextButton.dataset.target || "register";
+  if (target === "live") showView(liveView);
+  else if (target.startsWith("invite:")) openLeagueInvite(Number(target.slice(7)));
+  else if (target.startsWith("enter:")) enterWeeklyTournament(target.slice(6));
+  else showLeagueSection(target);
+});
 seriesFormatButtons.forEach(b => b.addEventListener("click", () => openSeriesRegistration(b.dataset.seriesFormat)));
-seriesBackToFormats?.addEventListener("click", () => showLeagueSection("overview"));
 leagueRegisterButton?.addEventListener("click", leagueRegister);
+wizardBackButton?.addEventListener("click", wizardBack);
+document.querySelectorAll("[data-wizard-go]").forEach(b => b.addEventListener("click", () => { wizardGo(b.dataset.wizardGo); tg?.HapticFeedback?.selectionChanged(); }));
+document.querySelector("#wizard-change-faceit")?.addEventListener("click", () => wizardGo("faceit"));
+document.querySelectorAll(".wizard-format").forEach(b => b.addEventListener("click", () => { selectSeriesFormat(b.dataset.format); tg?.HapticFeedback?.selectionChanged(); }));
+document.querySelector("#wizard-done-button")?.addEventListener("click", () => showLeagueSection("overview"));
+document.querySelector("#wizard-share-button")?.addEventListener("click", () => shareLeagueInviteCode(document.querySelector("#wizard-done-code").textContent.trim()));
+[[leagueRegisterFaceit, leagueRegister], [leagueJoinCodeInput, leagueJoinTeam], [leagueTeamName, leagueCreateTeam]].forEach(([input, action]) => input?.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); action(); } }));
+// Wizard fields: live "n/max" counter and a filled state for the underline.
+function updateFieldCounts() {
+  document.querySelectorAll(".ed-field-count").forEach(node => {
+    const input = document.getElementById(node.dataset.countFor);
+    if (!input) return;
+    node.textContent = `${input.value.length}/${input.maxLength}`;
+    input.closest(".ed-field")?.classList.toggle("is-filled", input.value.trim().length > 0);
+  });
+}
+[leagueRegisterFaceit, leagueJoinCodeInput, leagueTeamName].forEach(input => input?.addEventListener("input", updateFieldCounts));
 leagueJoinCodeInput?.addEventListener("input", () => { leagueJoinCodeInput.value = leagueJoinCodeInput.value.toUpperCase(); });
 leagueJoinButton?.addEventListener("click", leagueJoinTeam);
-leagueTeamFormat?.addEventListener("change", syncLeagueTeamFormat);
 leagueCreateTeamButton?.addEventListener("click", leagueCreateTeam);
-leagueStandingsTabs?.addEventListener("click", e => { const b = e.target.closest("button[data-standing-tab]"); if (!b) return; state.leagueStandingTab = b.dataset.standingTab; renderLeagueStandings(); });
-leagueMyTeamNode?.addEventListener("click", e => { const b = e.target.closest("button[data-team-id]"); if (!b) return; openLeagueInvite(Number(b.dataset.teamId)); });
+leagueStandingsTabs?.addEventListener("click", e => { const b = e.target.closest("button[data-standing-tab]"); if (!b) return; state.leagueStandingTab = b.dataset.standingTab; renderLeagueStandings(); tg?.HapticFeedback?.selectionChanged(); });
+leagueMyTeamNode?.addEventListener("click", e => { const b = e.target.closest("button[data-team-id]"); if (b) openLeagueInvite(Number(b.dataset.teamId)); });
+// Rows that jump to another tournament sub-tab (Сетка LIVE, Таблица, Заявка)
+leagueView?.addEventListener("click", e => {
+  const b = e.target.closest("[data-go-sub]"); if (!b) return;
+  if (b.dataset.goSub === "live") showView(liveView); else showLeagueSection(b.dataset.goSub);
+  tg?.HapticFeedback?.selectionChanged();
+});
+faceitHubBanner?.addEventListener("click", () => openExternal(faceitHubBanner.dataset.url));
 leagueInviteClose?.addEventListener("click", closeLeagueInvite);
+document.querySelector("#team-logo-input")?.addEventListener("change", async e => {
+  const file = e.target.files?.[0]; e.target.value = "";
+  if (!file) return;
+  try { await uploadTeamLogo({ image: await fileToLogo(file) }); }
+  catch { document.querySelector("#team-logo-note").textContent = "Не получилось открыть картинку. Попробуй PNG или JPG."; }
+});
+document.querySelector("#team-logo-remove")?.addEventListener("click", () => uploadTeamLogo({ remove: true }));
 leagueInviteSheet?.addEventListener("click", e => { if (e.target === leagueInviteSheet) closeLeagueInvite(); });
 leagueCopyCodeButton?.addEventListener("click", copyLeagueInviteCode);
 leagueShareCodeButton?.addEventListener("click", shareLeagueInviteCode);
 leaguePendingList?.addEventListener("click", e => { const b = e.target.closest("button[data-team-id]"); if (!b) return; leagueUpdateTeam(Number(b.dataset.teamId), b.dataset.status); });
-if (createClanButton) createClanButton.addEventListener("click", createClan);
-if (joinClanCodeButton) joinClanCodeButton.addEventListener("click", () => joinClan({ code: joinClanCodeInput.value.trim() }));
-if (clanCheckinButton) clanCheckinButton.addEventListener("click", clanCheckIn);
-if (copyClanCodeButton) copyClanCodeButton.addEventListener("click", async () => { await navigator.clipboard.writeText(clanCodeNode.textContent.trim()); setStatus("Код скопирован."); });
-if (publicClansList) publicClansList.addEventListener("click", e => { const b = e.target.closest("button[data-clan-id]"); if (!b) return; joinClan({ clanId: Number(b.dataset.clanId) }); });
-dailyRewardButton?.addEventListener("click", () => claimMission("daily"));
-visitRewardButton?.addEventListener("click", () => claimMission("visit"));
-instagramRewardButton?.addEventListener("click", () => claimMission("instagram"));
-discordRewardButton?.addEventListener("click", () => claimMission("discord"));
-teamFinalsButton?.addEventListener("click", () => { const open = !teamFinalsPanel.classList.contains("is-open"); teamFinalsPanel.classList.toggle("is-open", open); teamFinalsPanel.setAttribute("aria-hidden", String(!open)); teamFinalsButton.classList.toggle("is-active", open); teamFinalsButton.setAttribute("aria-expanded", String(open)); });
-namaIconButton?.addEventListener("click", () => { const open = !namaProfilePanel.classList.contains("is-open"); namaProfilePanel.classList.toggle("is-open", open); namaProfilePanel.setAttribute("aria-hidden", String(!open)); namaIconButton.classList.toggle("is-active", open); namaIconButton.setAttribute("aria-expanded", String(open)); });
 
-// ── CANVAS ──
-const canvas = document.querySelector("#arena");
-const context = canvas.getContext("2d");
-let width = 0, height = 0, points = [];
-function resize() {
-  const ratio = window.devicePixelRatio || 1;
-  width = window.innerWidth; height = window.innerHeight;
-  canvas.width = Math.floor(width * ratio); canvas.height = Math.floor(height * ratio);
-  canvas.style.width = `${width}px`; canvas.style.height = `${height}px`;
-  context.setTransform(ratio, 0, 0, ratio, 0, 0);
-  points = Array.from({ length: 34 }, () => ({ x: Math.random() * width, y: Math.random() * height, vx: (Math.random() - .5) * .28, vy: (Math.random() - .5) * .28 }));
-}
-function draw() {
-  context.clearRect(0, 0, width, height);
-  context.strokeStyle = "rgba(255,221,61,0.12)"; context.lineWidth = 1;
-  points.forEach((p, i) => {
-    p.x += p.vx; p.y += p.vy;
-    if (p.x < 0 || p.x > width) p.vx *= -1;
-    if (p.y < 0 || p.y > height) p.vy *= -1;
-    for (let j = i + 1; j < points.length; j++) {
-      const o = points[j]; const d = Math.hypot(p.x - o.x, p.y - o.y);
-      if (d < 115) { context.globalAlpha = 1 - d / 115; context.beginPath(); context.moveTo(p.x, p.y); context.lineTo(o.x, o.y); context.stroke(); }
-    }
-  });
-  context.globalAlpha = 1; requestAnimationFrame(draw);
-}
-window.addEventListener("resize", resize);
-resize(); draw(); load();
+load();
 
 // /start бот (кнопка для капитанов в форме создания команды)
 document.querySelector('#open-bot-start')?.addEventListener('click', () => {
