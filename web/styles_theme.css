@@ -783,3 +783,9 @@ button.news-item:active{background:rgba(255,255,255,.05)}
 .news-item{padding:.65rem .9rem}
 .news-title{font-size:.9rem}
 .news-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── Season cover: real club photo with a neon tint; photo visible on top, text on a dark fade below ── */
+.home-cover.ed-cover{background:
+  linear-gradient(180deg,rgba(21,19,43,.35) 0%,rgba(21,19,43,0) 18%,rgba(21,19,43,0) 34%,rgba(21,19,43,.85) 52%,#15132B 70%),
+  linear-gradient(115deg,rgba(123,91,214,.4) 0%,rgba(255,79,216,.15) 60%,rgba(62,230,224,.1) 100%),
+  url(assets/cover-season.jpg) 50% 30%/cover no-repeat!important;min-height:24rem}
