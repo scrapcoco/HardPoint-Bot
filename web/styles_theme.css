@@ -784,8 +784,8 @@ button.news-item:active{background:rgba(255,255,255,.05)}
 .news-title{font-size:.9rem}
 .news-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* ── Season cover: real club photo with a neon tint; photo visible on top, text on a dark fade below ── */
+/* ── Season cover: real club photo (player + keyboard) on top, text on a dark fade below ── */
 .home-cover.ed-cover{background:
-  linear-gradient(180deg,rgba(21,19,43,.35) 0%,rgba(21,19,43,0) 18%,rgba(21,19,43,0) 34%,rgba(21,19,43,.85) 52%,#15132B 70%),
-  linear-gradient(115deg,rgba(123,91,214,.4) 0%,rgba(255,79,216,.15) 60%,rgba(62,230,224,.1) 100%),
-  url(assets/cover-season.jpg) 50% 30%/cover no-repeat!important;min-height:24rem}
+  linear-gradient(180deg,rgba(21,19,43,.3) 0%,rgba(21,19,43,0) 14%,rgba(21,19,43,0) 50%,rgba(21,19,43,.8) 63%,#15132B 72%),
+  linear-gradient(115deg,rgba(123,91,214,.35) 0%,rgba(255,79,216,.12) 60%,rgba(62,230,224,.08) 100%),
+  url(assets/cover-season.jpg) center top/100% auto no-repeat,#15132B!important;min-height:28rem}
