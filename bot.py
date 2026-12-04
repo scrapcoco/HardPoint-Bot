@@ -1558,8 +1558,12 @@ def _season_payload(info: Dict[str, object]) -> Optional[Dict[str, object]]:
     except ValueError:
         pass
     details = [_text(d) for d in season.get("details", []) or [] if _text(d)]
+    video = _text(season.get("video"))
+    if video and not re.match(r"^(https://|/?assets/)", video):
+        video = ""  # only our own assets folder or an https link
     return {"title": _text(season.get("title")), "text": _text(season.get("text")),
-            "starts": _text(season.get("starts")), "startsAt": starts_at, "details": details}
+            "starts": _text(season.get("starts")), "startsAt": starts_at, "details": details,
+            "video": ("/" + video.lstrip("/")) if video.startswith(("assets/", "/assets/")) else video}
 
 
 def _news_payload(info: Dict[str, object], limit: int = 5) -> List[Dict[str, str]]:

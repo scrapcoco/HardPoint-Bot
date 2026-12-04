@@ -100,6 +100,7 @@ function showView(view, options = {}) {
   const group = groupOf(view);
   if (view !== storyView) state.lastInGroup[group.key] = view;  // the Home tab always returns to the home screen
   if (tg?.BackButton) { if (view === storyView) tg.BackButton.show(); else tg.BackButton.hide(); }
+  syncStoryVideo();
   document.body.dataset.section = group.key;
   document.querySelectorAll(".bottom-nav .nav-btn").forEach(b => b.classList.toggle("is-current", b.dataset.group === group.key));
   renderSubnav(group, view);
@@ -298,6 +299,23 @@ function tickCountdown() {
   if (left === 0 && countdownTarget) { countdownTarget = NaN; setTimeout(renderHomeSeries, 1500); }
 }
 setInterval(tickCountdown, 1000);
+// Season page video: plays only while the page is open (saves battery and traffic).
+// (looked up on each call: showView() runs before this part of the file during start-up)
+function setStoryVideo(src) {
+  const storyVideo = document.querySelector("#story-video");
+  if (!storyVideo) return;
+  const cover = storyVideo.closest(".story-cover");
+  if (!src) { storyVideo.hidden = true; storyVideo.removeAttribute("src"); cover?.classList.remove("has-video"); return; }
+  if (storyVideo.getAttribute("src") !== src) storyVideo.setAttribute("src", src);
+  storyVideo.hidden = false;
+  cover?.classList.add("has-video");
+  if (state.activeView === storyView) storyVideo.play().catch(() => {});
+}
+function syncStoryVideo() {
+  const storyVideo = document.querySelector("#story-video");
+  if (!storyVideo || storyVideo.hidden) return;
+  if (state.activeView === storyView) storyVideo.play().catch(() => {}); else storyVideo.pause();
+}
 // Full season news, opened by tapping the home cover.
 function renderStory(season, date, beforeStart) {
   document.querySelector("#story-title").textContent = season?.title || "";
@@ -307,6 +325,7 @@ function renderStory(season, date, beforeStart) {
   lead.hidden = !season?.text;
   lead.textContent = season?.text || "";
   document.querySelector("#story-details").innerHTML = (season?.details || []).map(t => `<li>${escapeHtml(t)}</li>`).join("");
+  setStoryVideo(season?.video || "");
   document.querySelector("#story-cta").textContent = leagueNextButton?.hidden ? "Открыть турниры" : (leagueNextButton?.dataset.label || "Начать регистрацию");
 }
 // News feed: newest first, three on the home screen.
