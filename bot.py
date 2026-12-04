@@ -43,7 +43,11 @@ GROUP_ID = os.getenv("GROUP_ID")
 CAPTAIN_GROUP_ID = os.getenv("CAPTAIN_GROUP_ID", "")
 FACEIT_API_KEY = os.getenv("FACEIT_API_KEY", "")
 FACEIT_HUB_ID = os.getenv("FACEIT_HUB_ID", "")
-FACEIT_HUB_URL = f"https://www.faceit.com/ru/hub/{FACEIT_HUB_ID}" if FACEIT_HUB_ID else ""
+# FACEIT turned hubs into "clubs": the old /ru/hub/<id> link now gives "Page not found".
+# Without a language part FACEIT opens the page in the visitor's own language.
+FACEIT_HUB_URL = os.getenv("FACEIT_HUB_URL", "").strip() or (
+    f"https://www.faceit.com/club/{FACEIT_HUB_ID}" if FACEIT_HUB_ID else ""
+)
 WEBAPP_URL = os.getenv("WEBAPP_URL", "").strip()
 WEBAPP_HOST = os.getenv("WEBAPP_HOST", "127.0.0.1")
 WEBAPP_PORT = int(os.getenv("WEBAPP_PORT", "8080"))
