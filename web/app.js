@@ -345,6 +345,23 @@ function renderHomeNews(news) {
       : `<div class="news-item"><span class="news-body">${body}</span></div>`;
   }).join("");
 }
+// 14 "%" signs at random spots, each drifting on its own path (styles: .pct in styles_theme.css).
+let promoLiveTimer;
+function floatingPercents() {
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const px = a => `${Math.round(rnd(-a, a))}px`;
+  const deg = () => `${Math.round(rnd(-60, 60))}deg`;
+  let html = "";
+  for (let i = 0; i < 14; i++) {
+    const left = Math.min(94, Math.max(-2, (i % 7) * 14.3 + rnd(-3, 5) + (i >= 7 ? 7 : 0)));
+    const top = rnd(-10, 30) + (i >= 7 ? 50 : 0);
+    const style = `left:${left.toFixed(0)}%;top:${top.toFixed(0)}%;font-size:${[16, 20, 24, 28, 34, 40][i * 5 % 6]}px;opacity:${rnd(.1, .24).toFixed(2)};`
+      + `--x1:${px(26)};--y1:${px(18)};--r1:${deg()};--x2:${px(26)};--y2:${px(18)};--r2:${deg()};--x3:${px(26)};--y3:${px(18)};--r3:${deg()};`
+      + `animation-duration:${rnd(5, 11).toFixed(1)}s;animation-delay:-${rnd(0, 10).toFixed(1)}s`;
+    html += `<span style="${style}">%</span>`;
+  }
+  return `<div class="pct" aria-hidden="true">${html}</div>`;
+}
 function renderClub(data) {
   clubState.data = data;
   if (data.nextBracketAt && !state.nextBracketAt) state.nextBracketAt = data.nextBracketAt;
@@ -359,7 +376,21 @@ function renderClub(data) {
   badge.textContent = data.status?.known ? (data.status.openNow ? "● Открыто" : "Закрыто") : "";
   badge.classList.toggle("is-open", Boolean(data.status?.openNow));
   const clubPromos = document.querySelector("#club-promos");
-  clubPromos.innerHTML = (data.promos || []).map((p, i) => { const [t, d] = splitPromo(p); return `<div class="promo-ticket${i % 2 ? " is-alt" : ""}"><small>Акция</small><strong>${escapeHtml(t)}</strong><p>${escapeHtml(d)}</p></div>`; }).join("");
+  // Permanent promos (Happy Hours): floating "%" in the background; while the promo runs
+  // the ticket also glows and says "Идёт сейчас".
+  const permanent = data.permanentPromos || [];
+  const liveTitle = data.homePromo?.title || "";
+  clubPromos.innerHTML = (data.promos || []).map((p, i) => {
+    const [t, d] = splitPromo(p);
+    const own = permanent.find(title => t.startsWith(title));
+    const live = Boolean(own && own === liveTitle);
+    const cls = `promo-ticket${i % 2 ? " is-alt" : ""}${own ? " is-hh" : ""}${live ? " is-live" : ""}`;
+    const label = live ? `<small class="promo-live"><span class="live-dot" aria-hidden="true"></span>Идёт сейчас</small>` : "<small>Акция</small>";
+    return `<div class="${cls}">${own ? floatingPercents() : ""}${label}<strong>${escapeHtml(t)}</strong><p>${escapeHtml(d)}</p></div>`;
+  }).join("");
+  clearTimeout(promoLiveTimer);
+  const endsIn = data.homePromo?.endsAt ? Date.parse(data.homePromo.endsAt) - Date.now() : NaN;
+  if (endsIn > 0 && endsIn < 864e5) promoLiveTimer = setTimeout(() => api("/api/club").then(renderClub).catch(() => {}), endsIn + 1500);
   clubPromos.hidden = !(data.promos || []).length;
   document.querySelector("#club-promos-label").hidden = clubPromos.hidden;
   renderClubPrices();

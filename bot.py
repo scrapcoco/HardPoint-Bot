@@ -1626,6 +1626,10 @@ def club_public_payload(info: Dict[str, object]) -> Dict[str, object]:
         "today": datetime.now(SNAPSHOT_TZ).isoweekday(),
         "promos": _active_promos(info),
         "homePromo": home_promo(info),
+        "permanentPromos": [
+            _text(p.get("title")) for p in info.get("promos", []) or []
+            if isinstance(p, dict) and p.get("permanent") is True and _text(p.get("title"))
+        ],
         "season": _season_payload(info),
         "news": _news_payload(info),
         "priceSections": sections,

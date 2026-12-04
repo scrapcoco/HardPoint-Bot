@@ -589,6 +589,18 @@ button.bento-cell:active{transform:scale(.98)}
 .promo-ticket.is-alt small{color:var(--pink)}
 .promo-ticket strong{display:block;margin-top:.15rem;padding-right:1rem;font-family:Oswald,Montserrat,sans-serif;font-size:1.3rem;line-height:1.15;text-transform:uppercase}
 .promo-ticket p{margin:.3rem 0 0;padding-right:1rem;color:var(--soft);font-size:.8rem;font-weight:600;line-height:1.4}
+/* Happy Hours (permanent promo): floating "%" always; glow + "Идёт сейчас" while it runs */
+.promo-ticket.is-hh{isolation:isolate}
+.promo-ticket.is-hh::before,.promo-ticket.is-hh::after{z-index:2}
+.pct{position:absolute;inset:0;z-index:-1;pointer-events:none;color:var(--peach);font-family:Oswald,sans-serif;font-weight:700}
+.pct span{position:absolute;line-height:1;animation:pct-drift ease-in-out infinite alternate}
+@keyframes pct-drift{0%{transform:translate(0,0) rotate(0) scale(1)}33%{transform:translate(var(--x1),var(--y1)) rotate(var(--r1)) scale(1.15)}66%{transform:translate(var(--x2),var(--y2)) rotate(var(--r2)) scale(.85)}100%{transform:translate(var(--x3),var(--y3)) rotate(var(--r3)) scale(1.05)}}
+.promo-ticket.is-live{animation:promo-glow 2.6s ease-in-out infinite}
+@keyframes promo-glow{0%,100%{box-shadow:4px 4px 0 var(--ink-sticker,#24143C),0 0 0 rgba(246,169,122,0);border-color:var(--ink-sticker,#24143C)}50%{box-shadow:4px 4px 0 var(--ink-sticker,#24143C),0 0 26px rgba(246,169,122,.75);border-color:var(--peach)}}
+.promo-ticket small.promo-live{color:var(--cyan)}
+.live-dot{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:var(--cyan);vertical-align:1px;animation:live-blink 1.4s ease-in-out infinite}
+@keyframes live-blink{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.pct span,.promo-ticket.is-live,.live-dot{animation:none}}
 .club-prices-group{padding:.7rem!important}
 .club-prices-group .club-tabs{display:flex;gap:.35rem;overflow-x:auto;scrollbar-width:none;margin:0 -.7rem .7rem;padding:0 .7rem}
 .club-prices-group .club-tabs::-webkit-scrollbar{display:none}

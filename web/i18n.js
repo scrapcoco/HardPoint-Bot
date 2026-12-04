@@ -28,7 +28,7 @@
     "Клуб HardPoint": ["Klub HardPoint", "HardPoint club"], "Маршрут": ["Trasa", "Directions"],
     "Позвонить": ["Zadzwoń", "Call"], "до сетки": ["do drabinki", "until bracket"], "Открыть": ["Otwórz", "Open"],
     "Сейчас закрыто": ["Teraz zamknięte", "Closed now"], "● Открыто": ["● Otwarte", "● Open"],
-    "Открыто": ["Otwarte", "Open"], "Закрыто": ["Zamknięte", "Closed"], "Акция": ["Promocja", "Deal"],
+    "Открыто": ["Otwarte", "Open"], "Закрыто": ["Zamknięte", "Closed"], "Акция": ["Promocja", "Deal"], "Идёт сейчас": ["Trwa teraz", "On now"],
     "Главная новость": ["Najważniejsze", "Top story"], "Новости": ["Aktualności", "News"], "Подробнее": ["Szczegóły", "Details"],
     "до старта": ["do startu", "to kick-off"], "д": ["d", "d"], "Старт": ["Start", "Starts"], "Бот": ["Bot", "Bot"],
     "Акции": ["Promocje", "Deals"], "Цены": ["Ceny", "Prices"], "Часы работы": ["Godziny otwarcia", "Opening hours"],
