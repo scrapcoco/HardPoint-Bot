@@ -100,7 +100,7 @@ function showView(view, options = {}) {
   const group = groupOf(view);
   if (view !== storyView) state.lastInGroup[group.key] = view;  // the Home tab always returns to the home screen
   if (tg?.BackButton) { if (view === storyView) tg.BackButton.show(); else tg.BackButton.hide(); }
-  syncStoryVideo();
+  syncViewVideos();
   document.body.dataset.section = group.key;
   document.querySelectorAll(".bottom-nav .nav-btn").forEach(b => b.classList.toggle("is-current", b.dataset.group === group.key));
   renderSubnav(group, view);
@@ -299,22 +299,24 @@ function tickCountdown() {
   if (left === 0 && countdownTarget) { countdownTarget = NaN; setTimeout(renderHomeSeries, 1500); }
 }
 setInterval(tickCountdown, 1000);
-// Season page video: plays only while the page is open (saves battery and traffic).
-// (looked up on each call: showView() runs before this part of the file during start-up)
-function setStoryVideo(src) {
-  const storyVideo = document.querySelector("#story-video");
-  if (!storyVideo) return;
-  const cover = storyVideo.closest(".story-cover");
-  if (!src) { storyVideo.hidden = true; storyVideo.removeAttribute("src"); cover?.classList.remove("has-video"); return; }
-  if (storyVideo.getAttribute("src") !== src) storyVideo.setAttribute("src", src);
-  storyVideo.hidden = false;
+// Cover videos (season page, Club tab): play only while their screen is open (saves battery and traffic).
+// Elements are looked up on each call: showView() runs before this part of the file during start-up.
+function setCoverVideo(selector, src) {
+  const video = document.querySelector(selector);
+  if (!video) return;
+  const cover = video.parentElement;
+  if (!src) { video.hidden = true; video.pause(); video.removeAttribute("src"); cover?.classList.remove("has-video"); return; }
+  if (video.getAttribute("src") !== src) video.setAttribute("src", src);
+  video.hidden = false;
   cover?.classList.add("has-video");
-  if (state.activeView === storyView) storyVideo.play().catch(() => {});
+  syncViewVideos();
 }
-function syncStoryVideo() {
-  const storyVideo = document.querySelector("#story-video");
-  if (!storyVideo || storyVideo.hidden) return;
-  if (state.activeView === storyView) storyVideo.play().catch(() => {}); else storyVideo.pause();
+const setStoryVideo = src => setCoverVideo("#story-video", src);
+function syncViewVideos() {
+  document.querySelectorAll("video.cover-video").forEach(video => {
+    if (video.hidden) return;
+    if (video.closest(".app-view")?.classList.contains("is-active")) video.play().catch(() => {}); else video.pause();
+  });
 }
 // Full season news, opened by tapping the home cover.
 function renderStory(season, date, beforeStart) {
@@ -352,6 +354,7 @@ function renderClub(data) {
   renderHomeSeries();
   document.querySelector("#club-name").textContent = data.name || "HardPoint";
   document.querySelector("#club-tagline").textContent = data.tagline || "";
+  setCoverVideo("#club-video", data.clubVideo || "");
   const badge = document.querySelector("#club-open-badge");
   badge.textContent = data.status?.known ? (data.status.openNow ? "● Открыто" : "Закрыто") : "";
   badge.classList.toggle("is-open", Boolean(data.status?.openNow));

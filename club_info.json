@@ -117,6 +117,9 @@
     "Еженедельные турниры по CS2 в форматах 5×5 и 2×2. Матчи на FACEIT, сетка формируется каждый понедельник в 04:00. Собери команду прямо в боте.": { "pl": "Cotygodniowe turnieje CS2 w formatach 5×5 i 2×2. Mecze na FACEIT, drabinka powstaje w każdy poniedziałek o 04:00. Zbierz drużynę w bocie.", "en": "Weekly CS2 tournaments in 5×5 and 2×2 formats. Matches on FACEIT, a new bracket every Monday at 04:00. Build your team right in the bot." }
   },
 
+  "_club_video_help": "Видео без звука во вкладке «Клуб» вместо картинки (файл в web/assets). Пусто = картинка.",
+  "club_video": "assets/club.mp4",
+
   "_chat_lang_help": "Язык сообщений бота в группах и для тех, чей язык бот ещё не знает: pl, ru или en. В личке каждому бот пишет на его языке (выбор в /lang или переключатель в приложении, иначе язык Telegram).",
   "chat_lang": "en",
 

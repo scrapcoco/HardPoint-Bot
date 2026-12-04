@@ -1558,12 +1558,10 @@ def _season_payload(info: Dict[str, object]) -> Optional[Dict[str, object]]:
     except ValueError:
         pass
     details = [_text(d) for d in season.get("details", []) or [] if _text(d)]
-    video = _text(season.get("video"))
-    if video and not re.match(r"^(https://|/?assets/)", video):
-        video = ""  # only our own assets folder or an https link
+    video = _asset_video(season.get("video"))
     return {"title": _text(season.get("title")), "text": _text(season.get("text")),
             "starts": _text(season.get("starts")), "startsAt": starts_at, "details": details,
-            "video": ("/" + video.lstrip("/")) if video.startswith(("assets/", "/assets/")) else video}
+            "video": video}
 
 
 def _news_payload(info: Dict[str, object], limit: int = 5) -> List[Dict[str, str]]:
@@ -1585,6 +1583,14 @@ def _news_payload(info: Dict[str, object], limit: int = 5) -> List[Dict[str, str
         })
     items.sort(key=lambda i: i["date"], reverse=True)
     return items[:limit]
+
+
+def _asset_video(value: object) -> str:
+    """A video path from club_info.json: our own assets folder or an https link, else ''."""
+    video = _text(value)
+    if video.startswith(("assets/", "/assets/")):
+        return "/" + video.lstrip("/")
+    return video if video.startswith("https://") else ""
 
 
 def club_public_payload(info: Dict[str, object]) -> Dict[str, object]:
@@ -1623,6 +1629,7 @@ def club_public_payload(info: Dict[str, object]) -> Dict[str, object]:
         "season": _season_payload(info),
         "news": _news_payload(info),
         "priceSections": sections,
+        "clubVideo": _asset_video(info.get("club_video")),
         "i18n": info.get("i18n") if isinstance(info.get("i18n"), dict) else {},
     }
 

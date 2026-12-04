@@ -846,6 +846,11 @@ button.news-item:active{background:rgba(255,255,255,.05)}
 .story-cover.has-video::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:linear-gradient(180deg,rgba(21,19,43,.2) 0%,rgba(21,19,43,0) 35%,rgba(21,19,43,.9) 85%)}
 .story-cover.has-video{min-height:0;aspect-ratio:16/15}
+/* Club tab: the same looping video instead of the placeholder art (club_info club_video) */
+.club-status-card.ed-cover{position:relative;overflow:hidden;isolation:isolate}
+.club-status-card.has-video{min-height:0!important;aspect-ratio:16/15;background:#15132B!important}
+.club-status-card.has-video::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(21,19,43,.35) 0%,rgba(21,19,43,0) 25%,rgba(21,19,43,0) 50%,rgba(21,19,43,.9) 92%)}
 .story-cover.has-video .news-tag{position:absolute;top:.85rem;left:.85rem;margin:0}
 /* Cover without date/countdown: shorter */
 .home-cover.ed-cover{min-height:14rem!important;background:
