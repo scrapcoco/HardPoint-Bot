@@ -488,21 +488,34 @@ def ensure_league_member_columns(connection: sqlite3.Connection) -> None:
 
 # ── FACEIT INTEGRATION ──
 
+class FaceitUnavailable(Exception):
+    """FACEIT could not be asked (blocked server, wrong key, timeout): we don't know if the nick exists."""
+
+
 async def faceit_get_player(nickname: str) -> Optional[Dict]:
-    """Verify FACEIT nickname exists and return player data."""
+    """Player data if the nickname exists, None if FACEIT says it doesn't.
+
+    Raises FaceitUnavailable when FACEIT doesn't give a real answer, e.g. its
+    Cloudflare protection blocks the server ("Just a moment..." page, HTTP 403).
+    """
     if not FACEIT_API_KEY:
-        return None
-    url = f"https://open.faceit.com/data/v4/players?nickname={nickname}"
-    headers = {"Authorization": f"Bearer {FACEIT_API_KEY}"}
+        raise FaceitUnavailable("no API key")
+    url = "https://open.faceit.com/data/v4/players"
+    headers = {"Authorization": f"Bearer {FACEIT_API_KEY}", "Accept": "application/json"}
     try:
         async with aiohttp_client.ClientSession() as session:
-            async with session.get(url, headers=headers, timeout=aiohttp_client.ClientTimeout(total=10)) as resp:
-                if resp.status == 200:
+            async with session.get(url, params={"nickname": nickname}, headers=headers,
+                                   timeout=aiohttp_client.ClientTimeout(total=10)) as resp:
+                is_json = "json" in (resp.headers.get("Content-Type") or "")
+                if resp.status == 200 and is_json:
                     return await resp.json()
-                return None
-    except Exception:
-        logging.exception("FACEIT API error for nickname %s", nickname)
-        return None
+                if resp.status == 404 and is_json:
+                    return None
+                raise FaceitUnavailable(f"HTTP {resp.status} ({'json' if is_json else 'not json'})")
+    except FaceitUnavailable:
+        raise
+    except Exception as error:
+        raise FaceitUnavailable(repr(error)) from error
 
 
 def previous_weekly_reset(now: Optional[datetime] = None) -> datetime:
@@ -1860,7 +1873,12 @@ async def api_league_register(request: web.Request) -> web.Response:
 
     # Verify FACEIT nickname if provided
     if faceit_nick and FACEIT_API_KEY:
-        player_data = await faceit_get_player(faceit_nick)
+        try:
+            player_data = await faceit_get_player(faceit_nick)
+        except FaceitUnavailable as error:
+            # Don't lock players out when FACEIT itself can't be reached: save the nick unchecked.
+            logging.warning("FACEIT check skipped for %r: %s", faceit_nick, error)
+            player_data = {"nickname": faceit_nick}
         if not player_data:
             raise web.HTTPBadRequest(reason=f"FACEIT никнейм «{faceit_nick}» не найден. Проверьте правильность")
 
@@ -2291,7 +2309,11 @@ async def api_faceit_verify(request: web.Request) -> web.Response:
     nickname = request.query.get("nickname", "").strip()
     if not nickname:
         raise web.HTTPBadRequest(reason="Укажите FACEIT никнейм")
-    player = await faceit_get_player(nickname)
+    try:
+        player = await faceit_get_player(nickname)
+    except FaceitUnavailable as error:
+        logging.warning("FACEIT check unavailable for %r: %s", nickname, error)
+        return web.json_response({"ok": True, "unverified": True, "player": {"nickname": nickname}})
     if not player:
         return web.json_response({"ok": False, "message": "Никнейм не найден на FACEIT"})
     return web.json_response({

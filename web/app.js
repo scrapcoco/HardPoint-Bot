@@ -848,7 +848,9 @@ async function leagueRegister() {
       setBusy(leagueRegisterButton, false, "Дальше →");
       return;
     }
-    faceitVerifyStatus.textContent = `✓ ${r.player.nickname} · Level ${r.player.skillLevel} · ELO ${r.player.faceitElo}`;
+    faceitVerifyStatus.textContent = r.unverified
+      ? `✓ ${r.player.nickname}`  // FACEIT didn't answer: the nick is saved as typed
+      : `✓ ${r.player.nickname} · Level ${r.player.skillLevel} · ELO ${r.player.faceitElo}`;
   } catch { faceitVerifyStatus.textContent = ""; }
   try {
     const result = await postApi("/api/league/register", { game: "cs2", nick: faceitNick, faceitNick });
