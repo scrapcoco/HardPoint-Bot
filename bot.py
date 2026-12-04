@@ -1861,6 +1861,52 @@ async def api_league_standings(request: web.Request) -> web.Response:
         return web.json_response(payload)
 
 
+PUBLIC_CORS = {"Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=60"}
+
+
+async def api_public_standings(request: web.Request) -> web.Response:
+    """Open read-only season table for the club website: team, place, points.
+
+    No Telegram login needed, so it lists only team-level data — never players,
+    captains, Telegram ids/usernames, invite codes or FACEIT nicknames.
+    """
+    base = WEBAPP_URL.rstrip("/")
+    with closing(db()) as connection:
+        tabs = league_standing_tabs(connection, 0)
+    payload = {"updatedAt": utc_iso(datetime.now(timezone.utc)), "tabs": []}
+    for tab in tabs:
+        season = tab["season"]
+        logo = lambda row: f"{base}{row['logoUrl']}" if row["logoUrl"] and base else row["logoUrl"]
+        payload["tabs"].append(
+            {
+                "key": tab["key"],
+                "title": tab["title"],
+                "season": None
+                if not season
+                else {
+                    "name": season["name"],
+                    "status": season["status"],
+                    "startDate": season["startDate"],
+                    "endDate": season["endDate"],
+                    "teamsRegistered": season["teamsRegistered"],
+                },
+                "standings": [
+                    {
+                        "place": row["place"],
+                        "team": row["name"],
+                        "logoUrl": logo(row),
+                        "played": row["played"],
+                        "wins": row["wins"],
+                        "losses": row["losses"],
+                        "points": row["points"],
+                    }
+                    for row in tab["standings"]
+                ],
+            }
+        )
+    return web.json_response(payload, headers=PUBLIC_CORS)
+
+
 async def api_league_register(request: web.Request) -> web.Response:
     user = user_from_init_data(request)
     try:
@@ -2410,6 +2456,7 @@ async def start_web_server(application: Application) -> web.AppRunner:
     web_app["telegram_application"] = application
     web_app.router.add_get("/", web_index)
     web_app.router.add_get("/api/club", api_club)
+    web_app.router.add_get("/api/season/standings", api_public_standings)
     web_app.router.add_get("/api/me", api_me)
     web_app.router.add_post("/api/club-login", api_save_club_login)
     web_app.router.add_post("/api/lang", api_save_lang)
