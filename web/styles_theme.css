@@ -237,6 +237,16 @@ div.home-row{cursor:default}
 .club-status-card{margin-top:.2rem!important;border-left:4px solid var(--peach)!important}
 .club-status-card h2{margin:0;font-size:1.25rem}
 .home-row[data-color="violet"] .home-row-icon{color:var(--lavender,#B9A6E8);background:rgba(185,166,232,.14)}
+/* Club contacts: real brand icons on their own colors, so people recognise them at a glance */
+#club-contacts .home-row-icon.brand{color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+#club-contacts .home-row-icon.brand svg{width:1.4rem;height:1.4rem;fill:currentColor;stroke:none}
+#club-contacts .home-row-icon.brand-discord{background:#5865F2}
+#club-contacts .home-row-icon.brand-instagram{background:radial-gradient(circle at 30% 107%,#FDF497 0%,#FDF497 5%,#FD5949 45%,#D6249F 60%,#285AEB 90%)}
+#club-contacts .home-row-icon.brand-phone{background:#34C759}
+#club-contacts .home-row-icon.brand-maps{background:#fff}
+#club-contacts .home-row-icon.brand-maps svg{width:1.55rem;height:1.55rem}
+#club-contacts .home-row-icon.brand-site{background:#15132B;border:1px solid rgba(255,255,255,.14);overflow:hidden}
+#club-contacts .home-row-icon.brand-site img{width:82%;height:82%;object-fit:contain}
 .club-prices-group{padding:.7rem .75rem .75rem}
 .club-prices-group .club-tabs{margin:0 -.75rem .6rem!important;padding:0 .75rem!important}
 .club-hours-row{padding:.75rem .85rem!important;border-radius:0!important;background:transparent!important}
