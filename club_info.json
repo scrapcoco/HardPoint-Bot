@@ -112,8 +112,12 @@
     "Счёт засчитывается, когда его подтвердят оба капитана.": { "pl": "Wynik liczy się, gdy potwierdzą go obaj kapitanowie.", "en": "A score counts once both captains confirm it." },
     "Результаты и рейтинг — во вкладках LIVE и «Таблица».": { "pl": "Wyniki i ranking — w zakładkach LIVE i „Tabela”.", "en": "Results and rankings are in the LIVE and Standings tabs." },
     "Black Friday": { "pl": "Black Friday", "en": "Black Friday" },
-    "весь день без лимита на PC — 69 zł вместо 131 zł (до 29.11)": { "pl": "cały dzień bez limitu na PC — 69 zł zamiast 131 zł (do 29.11)", "en": "all day unlimited on PC — 69 zł instead of 131 zł (until 29.11)" }
+    "весь день без лимита на PC — 69 zł вместо 131 zł (до 29.11)": { "pl": "cały dzień bez limitu na PC — 69 zł zamiast 131 zł (do 29.11)", "en": "all day unlimited on PC — 69 zł instead of 131 zł (until 29.11)" },
+    "Еженедельные турниры по CS2 в форматах 5×5 и 2×2. Матчи на FACEIT, сетка формируется каждый понедельник в 04:00. Собери команду прямо в боте.": { "pl": "Cotygodniowe turnieje CS2 w formatach 5×5 i 2×2. Mecze na FACEIT, drabinka powstaje w każdy poniedziałek o 04:00. Zbierz drużynę w bocie.", "en": "Weekly CS2 tournaments in 5×5 and 2×2 formats. Matches on FACEIT, a new bracket every Monday at 04:00. Build your team right in the bot." }
   },
+
+  "_chat_lang_help": "Язык сообщений бота в группах и для тех, чей язык бот ещё не знает: pl, ru или en. В личке каждому бот пишет на его языке (выбор в /lang или переключатель в приложении, иначе язык Telegram).",
+  "chat_lang": "ru",
 
   "series_text": "Еженедельные турниры по CS2 в форматах 5×5 и 2×2. Матчи на FACEIT, сетка формируется каждый понедельник в 04:00. Собери команду прямо в боте."
 }

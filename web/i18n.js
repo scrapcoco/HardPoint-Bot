@@ -311,6 +311,19 @@
     if (/^(ru|uk|be|kk)/.test(code)) return "ru";
     return code ? "en" : "pl";
   }
+  // Tell the bot which language to use in chat messages (manual = picked by the person).
+  function syncChatLang(manual) {
+    const initData = window.Telegram?.WebApp?.initData;
+    if (!initData) return;
+    fetch("/api/lang", {
+      method: "POST",
+      headers: { "X-Telegram-Init-Data": initData, "Content-Type": "application/json" },
+      body: JSON.stringify({ lang, manual }),
+    }).catch(() => { /* not critical */ });
+  }
+  function savedLang() {
+    try { return LANGS.includes(localStorage.getItem(STORE_KEY)); } catch { return false; }
+  }
   function renderSwitch() {
     document.querySelectorAll("#lang-switch button[data-lang]").forEach(b => {
       const on = b.dataset.lang === lang;
@@ -325,6 +338,7 @@
     if (save) { try { localStorage.setItem(STORE_KEY, lang); } catch { /* ignore */ } }
     apply();
     renderSwitch();
+    if (save) syncChatLang(true);
   }
 
   window.hpI18n = {
@@ -347,6 +361,7 @@
     });
     apply();
     renderSwitch();
+    syncChatLang(savedLang());
     observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

@@ -29,6 +29,8 @@ from telegram.ext import (
 )
 from dotenv import load_dotenv
 
+from chat_texts import LANGS, club_phrase, lang_from_code, players_word, t, teams_word
+
 
 load_dotenv()
 
@@ -57,8 +59,8 @@ LEAGUE_GAMES = {
     "cs2": "CS2",
 }
 LEAGUE_FORMATS = {
-    "2x2": {"title": "2\u00d72", "min": 2, "max": 2},
-    "5x5": {"title": "5\u00d75", "min": 5, "max": 6},
+    "2x2": {"title": "2×2", "min": 2, "max": 2},
+    "5x5": {"title": "5×5", "min": 5, "max": 6},
 }
 LEAGUE_ADMIN_IDS = {
     int(value.strip())
@@ -310,6 +312,15 @@ def init_db() -> None:
                 UNIQUE (match_id, team_id),
                 FOREIGN KEY (match_id) REFERENCES tournament_bracket_matches(id)
             );
+
+            -- Chat language of each Telegram user: pl / ru / en.
+            -- manual = 1 when the person picked it (/lang or the app switch), 0 = from Telegram settings.
+            CREATE TABLE IF NOT EXISTS user_lang (
+                tg_id INTEGER PRIMARY KEY,
+                lang TEXT NOT NULL,
+                manual INTEGER NOT NULL DEFAULT 0,
+                updated_at TEXT NOT NULL
+            );
             """
         )
         ensure_user_profile_columns(connection)
@@ -400,8 +411,8 @@ def ensure_league_format_columns(connection: sqlite3.Connection) -> None:
         """
         UPDATE league_seasons
         SET name = CASE
-            WHEN game = 'cs2' THEN 'CS2 \u00b7 ' || COALESCE(format, '5x5')
-            ELSE game || ' \u00b7 \u0421\u0435\u0437\u043e\u043d'
+            WHEN game = 'cs2' THEN 'CS2 · ' || COALESCE(format, '5x5')
+            ELSE game || ' · Сезон'
         END
         WHERE name = ''
         """
@@ -534,8 +545,8 @@ def ensure_weekly_period_start(connection: sqlite3.Connection) -> None:
 def ensure_default_league_seasons(connection: sqlite3.Connection) -> None:
     today = datetime.now(SNAPSHOT_TZ).date().isoformat()
     defaults = [
-        ("cs2", "5x5", "CS2 \u00b7 5\u00d75 \u00b7 \u0420\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044f"),
-        ("cs2", "2x2", "CS2 \u00b7 2\u00d72 \u00b7 \u0420\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044f"),
+        ("cs2", "5x5", "CS2 · 5×5 · Регистрация"),
+        ("cs2", "2x2", "CS2 · 2×2 · Регистрация"),
     ]
     for game, league_format, name in defaults:
         row = connection.execute(
@@ -569,7 +580,7 @@ def normalize_club_login(value: object) -> str:
     login = str(value or "").strip()
     login = " ".join(login.split())
     if len(login) > 40:
-        raise web.HTTPBadRequest(reason="\u041b\u043e\u0433\u0438\u043d \u0441\u043b\u0438\u0448\u043a\u043e\u043c \u0434\u043b\u0438\u043d\u043d\u044b\u0439")
+        raise web.HTTPBadRequest(reason="Логин слишком длинный")
     return login
 
 
@@ -597,6 +608,53 @@ def club_login_for_user(user_id: int) -> str:
         return str(row["club_login"]) if row else ""
 
 
+def save_user_lang(tg_id: int, lang: str, manual: bool) -> None:
+    """Remember a user's chat language. An automatic guess never replaces a manual choice."""
+    if lang not in LANGS or not tg_id:
+        return
+    with closing(db()) as connection:
+        connection.execute(
+            """
+            INSERT INTO user_lang (tg_id, lang, manual, updated_at) VALUES (?, ?, ?, ?)
+            ON CONFLICT(tg_id) DO UPDATE SET lang = excluded.lang, manual = excluded.manual, updated_at = excluded.updated_at
+            WHERE excluded.manual = 1 OR user_lang.manual = 0
+            """,
+            (int(tg_id), lang, 1 if manual else 0, utc_now()),
+        )
+        connection.commit()
+
+
+def stored_user_lang(tg_id: int) -> str:
+    with closing(db()) as connection:
+        row = connection.execute("SELECT lang FROM user_lang WHERE tg_id = ?", (int(tg_id),)).fetchone()
+    return str(row["lang"]) if row and row["lang"] in LANGS else ""
+
+
+def default_chat_lang(info: Optional[Dict[str, object]] = None) -> str:
+    """Language for group chats and for people whose language is unknown (club_info.json → "chat_lang")."""
+    value = str((info if info is not None else load_club_info()).get("chat_lang") or "").strip().lower()
+    return value if value in LANGS else "ru"
+
+
+def lang_for_user(tg_id: int, language_code: Optional[str] = None) -> str:
+    """Saved choice → Telegram language → club default."""
+    saved = stored_user_lang(tg_id) if tg_id else ""
+    if saved:
+        return saved
+    if language_code:
+        lang = lang_from_code(language_code)
+        save_user_lang(tg_id, lang, manual=False)
+        return lang
+    return default_chat_lang()
+
+
+def lang_for_update(update: Update) -> str:
+    user = update.effective_user
+    if not user:
+        return default_chat_lang()
+    return lang_for_user(user.id, user.language_code)
+
+
 def month_key(offset_months: int = 0) -> str:
     local_now = datetime.now(timezone.utc).astimezone(SNAPSHOT_TZ)
     year = local_now.year
@@ -613,16 +671,16 @@ def month_key(offset_months: int = 0) -> str:
 def normalize_league_game(value: object) -> str:
     game = str(value or "").strip().lower()
     if game not in LEAGUE_GAMES:
-        raise web.HTTPBadRequest(reason="\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0434\u0438\u0441\u0446\u0438\u043f\u043b\u0438\u043d\u0443 CS2")
+        raise web.HTTPBadRequest(reason="Выберите дисциплину CS2")
     return game
 
 
 def normalize_league_format(value: object, game: str) -> Optional[str]:
-    league_format = str(value or "").strip().lower().replace("\u00d7", "x")
+    league_format = str(value or "").strip().lower().replace("×", "x")
     if not league_format:
-        raise web.HTTPBadRequest(reason="\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0444\u043e\u0440\u043c\u0430\u0442 CS2")
+        raise web.HTTPBadRequest(reason="Выберите формат CS2")
     if league_format not in LEAGUE_FORMATS:
-        raise web.HTTPBadRequest(reason="\u041d\u0435\u0432\u0435\u0440\u043d\u044b\u0439 \u0444\u043e\u0440\u043c\u0430\u0442 CS2")
+        raise web.HTTPBadRequest(reason="Неверный формат CS2")
     return league_format
 
 
@@ -634,12 +692,12 @@ def league_team_limit(row: sqlite3.Row) -> int:
     return int(LEAGUE_FORMATS.get(str(row["format"] or "5x5"), LEAGUE_FORMATS["5x5"])["max"])
 
 
-def normalize_league_name(value: object, label: str = "\u041d\u0430\u0437\u0432\u0430\u043d\u0438\u0435") -> str:
+def normalize_league_name(value: object, label: str = "Название") -> str:
     name = " ".join(str(value or "").strip().split())
     if len(name) < 2:
-        raise web.HTTPBadRequest(reason=f"{label} \u0441\u043b\u0438\u0448\u043a\u043e\u043c \u043a\u043e\u0440\u043e\u0442\u043a\u043e\u0435")
+        raise web.HTTPBadRequest(reason=f"{label} слишком короткое")
     if len(name) > 40:
-        raise web.HTTPBadRequest(reason=f"{label} \u0441\u043b\u0438\u0448\u043a\u043e\u043c \u0434\u043b\u0438\u043d\u043d\u043e\u0435")
+        raise web.HTTPBadRequest(reason=f"{label} слишком длинное")
     return name
 
 
@@ -663,7 +721,7 @@ def league_invite_token(connection: sqlite3.Connection) -> str:
         row = connection.execute("SELECT id FROM league_teams WHERE invite_token = ?", (token,)).fetchone()
         if not row:
             return token
-    raise web.HTTPInternalServerError(reason="\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u043e\u0437\u0434\u0430\u0442\u044c invite token")
+    raise web.HTTPInternalServerError(reason="Не удалось создать invite token")
 
 
 def is_league_admin(connection: sqlite3.Connection, tg_id: int) -> bool:
@@ -717,8 +775,8 @@ def league_season_for_game(connection: sqlite3.Connection, game: str, league_for
     ).fetchone()
     if not row:
         if game == "cs2" and league_format:
-            raise web.HTTPBadRequest(reason=f"\u0421\u0435\u0439\u0447\u0430\u0441 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044f \u043d\u0430 {league_format_title(league_format)} \u0437\u0430\u043a\u0440\u044b\u0442\u0430")
-        raise web.HTTPBadRequest(reason="\u0414\u043b\u044f \u044d\u0442\u043e\u0439 \u0434\u0438\u0441\u0446\u0438\u043f\u043b\u0438\u043d\u044b \u043d\u0435\u0442 \u0430\u043a\u0442\u0438\u0432\u043d\u043e\u0433\u043e \u0441\u0435\u0437\u043e\u043d\u0430")
+            raise web.HTTPBadRequest(reason=f"Сейчас регистрация на {league_format_title(league_format)} закрыта")
+        raise web.HTTPBadRequest(reason="Для этой дисциплины нет активного сезона")
     return row
 
 
@@ -851,8 +909,8 @@ def league_standings(connection: sqlite3.Connection, season_id: int, league_user
 
 def league_standing_tabs(connection: sqlite3.Connection, league_user_id: int) -> List[Dict[str, object]]:
     tabs = [
-        ("cs2-5x5", "CS2 5\u00d75", "cs2", "5x5"),
-        ("cs2-2x2", "CS2 2\u00d72", "cs2", "2x2"),
+        ("cs2-5x5", "CS2 5×5", "cs2", "5x5"),
+        ("cs2-2x2", "CS2 2×2", "cs2", "2x2"),
     ]
     result = []
     for key, title, game, league_format in tabs:
@@ -951,7 +1009,7 @@ def serialize_league(connection: sqlite3.Connection, user: Dict[str, object]) ->
     }
 
 
-# \u2500\u2500 TOURNAMENT LOGIC \u2500\u2500
+# ── TOURNAMENT LOGIC ──
 
 def get_or_create_tournament(connection: sqlite3.Connection, season_id: int, fmt: str) -> sqlite3.Row:
     week_start = weekly_period_start()
@@ -1000,7 +1058,7 @@ def generate_bracket(connection: sqlite3.Connection, tournament_id: int) -> Dict
         (tournament_id,),
     ).fetchall()
     if not regs:
-        return {"ok": False, "message": "\u041d\u0435\u0442 \u0437\u0430\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u043e\u0432\u0430\u043d\u043d\u044b\u0445 \u043a\u043e\u043c\u0430\u043d\u0434"}
+        return {"ok": False, "message": "Нет зарегистрированных команд"}
     count = len(regs)
     size = bracket_size_for_count(count)
     participating = [dict(r) for r in regs[:size]]
@@ -1161,46 +1219,69 @@ def serialize_bracket(connection: sqlite3.Connection, tournament_id: int) -> Dic
 async def whats_new(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not update.message:
         return
-    await update.message.reply_text(
-        "Что нового в HardPoint:\n\n"
-        "- Цены, часы работы и адрес клуба прямо в боте\n"
-        "- Турниры HardPoint Series: сетка каждый понедельник в 04:00\n"
-        "- Счёт засчитывается после подтверждения обоих капитанов\n\n"
-        "/menu - главное меню"
-    )
+    await update.message.reply_text(t("whats_new", lang_for_update(update)))
 
 
 async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not update.message:
         return
-    await update.message.reply_text(
-        "/menu - главное меню клуба\n"
-        "/prices - цены и абонементы\n"
-        "/hours - часы работы и адрес\n"
-        "/series - турниры HardPoint Series\n"
-        "/app - открыть приложение\n"
-        "/new - что нового в боте"
-    )
+    await update.message.reply_text(t("help", lang_for_update(update)))
 
 
 async def chat_id(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not update.effective_chat or not update.message:
         return
-    await update.message.reply_text(f"ID \u044d\u0442\u043e\u0433\u043e \u0447\u0430\u0442\u0430: {update.effective_chat.id}")
+    await update.message.reply_text(t("chat_id", lang_for_update(update), id=update.effective_chat.id))
 
 
 async def app_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not update.message:
         return
+    lang = lang_for_update(update)
     if not WEBAPP_URL:
-        await update.message.reply_text(
-            "\u041c\u0438\u043d\u0438-\u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435 \u0443\u0436\u0435 \u0441\u043e\u0431\u0440\u0430\u043d\u043e, \u043d\u043e \u0434\u043b\u044f Telegram \u043d\u0443\u0436\u043d\u0430 \u043f\u0443\u0431\u043b\u0438\u0447\u043d\u0430\u044f HTTPS-\u0441\u0441\u044b\u043b\u043a\u0430."
-        )
+        await update.message.reply_text(t("app_no_url", lang))
         return
     keyboard = InlineKeyboardMarkup(
-        [[InlineKeyboardButton("\u041e\u0442\u043a\u0440\u044b\u0442\u044c HardPoint", web_app=WebAppInfo(WEBAPP_URL))]]
+        [[InlineKeyboardButton(t("app_open_btn", lang), web_app=WebAppInfo(WEBAPP_URL))]]
     )
-    await update.message.reply_text("\u041e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u043b\u0438\u0447\u043d\u044b\u0439 \u043a\u0430\u0431\u0438\u043d\u0435\u0442 HardPoint.", reply_markup=keyboard)
+    await update.message.reply_text(t("app_open_text", lang), reply_markup=keyboard)
+
+
+LANG_BUTTONS = (("pl", "🇵🇱 Polski"), ("ru", "🇷🇺 Русский"), ("en", "🇬🇧 English"))
+
+
+def lang_keyboard(current: str) -> InlineKeyboardMarkup:
+    row = [
+        InlineKeyboardButton(("✓ " if code == current else "") + label, callback_data=f"lang:{code}")
+        for code, label in LANG_BUTTONS
+    ]
+    return InlineKeyboardMarkup([row, [InlineKeyboardButton(t("btn_back", current), callback_data="club:menu")]])
+
+
+async def lang_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not update.message:
+        return
+    lang = lang_for_update(update)
+    await update.message.reply_text(t("lang_choose", lang), reply_markup=lang_keyboard(lang))
+
+
+async def lang_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    query = update.callback_query
+    if not query or not query.data or not query.from_user:
+        return
+    lang = query.data.split(":", 1)[1]
+    if lang not in LANGS:
+        await query.answer()
+        return
+    save_user_lang(query.from_user.id, lang, manual=True)
+    await query.answer(t("lang_saved", lang))
+    # Show the main menu again, already in the new language.
+    text, keyboard = club_section("menu", load_club_info(), lang)
+    try:
+        await query.edit_message_text(text, parse_mode=ParseMode.HTML, reply_markup=keyboard, disable_web_page_preview=True)
+    except BadRequest as error:
+        if "not modified" not in str(error).lower():
+            raise
 
 
 # ── CLUB MENU (/start) ──────────────────────────────────────────────
@@ -1227,15 +1308,25 @@ def _items(info: Dict[str, object], key: str) -> List[Dict[str, object]]:
     return [item for item in raw if isinstance(item, dict) and _text(item.get("title"))]
 
 
-def _price_line(item: Dict[str, object]) -> str:
-    title = html.escape(_text(item.get("title")))
-    price = _text(item.get("price"))
-    unit = _text(item.get("unit"))
-    note = _text(item.get("note"))
+def _club_i18n(info: Dict[str, object]) -> Dict[str, object]:
+    raw = info.get("i18n")
+    return raw if isinstance(raw, dict) else {}
+
+
+def _tr(info: Dict[str, object], value: object, lang: str) -> str:
+    """A club text from club_info.json in the chat language (Russian if no translation)."""
+    return club_phrase(_text(value), lang, _club_i18n(info))
+
+
+def _price_line(item: Dict[str, object], info: Dict[str, object], lang: str) -> str:
+    title = html.escape(_tr(info, item.get("title"), lang))
+    price = _tr(info, item.get("price"), lang)
+    unit = _tr(info, item.get("unit"), lang)
+    note = _tr(info, item.get("note"), lang)
     if price:
         value = f"<b>{html.escape(price)}</b>" + (f" / {html.escape(unit)}" if unit else "")
     else:
-        value = "уточняйте в клубе"
+        value = t("price_ask", lang)
     line = f"• {title} — {value}"
     if note:
         line += f"\n   <i>{html.escape(note)}</i>"
@@ -1249,14 +1340,14 @@ def webapp_url_for(view: str = "") -> str:
     return f"{WEBAPP_URL}{separator}view={view}"
 
 
-def club_welcome_text(info: Dict[str, object]) -> str:
+def club_welcome_text(info: Dict[str, object], lang: str) -> str:
     name = html.escape(_text(info.get("name")) or "HardPoint")
-    tagline = html.escape(_text(info.get("tagline")))
-    lines = [f"🎮 <b>Добро пожаловать в {name}!</b>"]
+    tagline = html.escape(_tr(info, info.get("tagline"), lang))
+    lines = [t("welcome_title", lang, name=name)]
     if tagline:
         lines.append(tagline)
     lines.append("")
-    lines.append("Здесь можно посмотреть цены и часы работы, записаться на турнир HardPoint Series и открыть личный кабинет.")
+    lines.append(t("welcome_text", lang))
     return "\n".join(lines)
 
 
@@ -1275,42 +1366,42 @@ def _active_promos(info: Dict[str, object]) -> List[str]:
     return result
 
 
-def club_prices_text(info: Dict[str, object]) -> str:
+def club_prices_text(info: Dict[str, object], lang: str) -> str:
     sections: List[str] = []
     promos = _active_promos(info)
     if promos:
-        sections.append("<b>🔥 Акции</b>\n" + "\n".join(f"• {html.escape(p)}" for p in promos))
+        sections.append(t("promos_title", lang) + "\n" + "\n".join(f"• {html.escape(_tr(info, p, lang))}" for p in promos))
     for section in info.get("price_sections", []) or []:
         if not isinstance(section, dict):
             continue
         items = _items(section, "items")
         if not items:
             continue
-        header = f"<b>{html.escape(_text(section.get('title')))}</b>"
-        note = _text(section.get("note"))
+        header = f"<b>{html.escape(_tr(info, section.get('title'), lang))}</b>"
+        note = _tr(info, section.get("note"), lang)
         if note:
             header += f" <i>({html.escape(note)})</i>"
-        sections.append(header + "\n" + "\n".join(_price_line(item) for item in items))
+        sections.append(header + "\n" + "\n".join(_price_line(item, info, lang) for item in items))
     if not any(isinstance(x, dict) and _items(x, "items") for x in info.get("price_sections", []) or []):
-        sections.append("Цены скоро появятся здесь. Пока уточняйте в клубе.")
-    return "💰 <b>Цены</b>\n\n" + "\n\n".join(sections)
+        sections.append(t("prices_soon", lang))
+    return t("prices_title", lang) + "\n\n" + "\n\n".join(sections)
 
 
-def club_hours_text(info: Dict[str, object]) -> str:
-    lines = ["🕒 <b>Часы работы</b>"]
+def club_hours_text(info: Dict[str, object], lang: str) -> str:
+    lines = [t("hours_title", lang)]
     hours = [h for h in info.get("hours", []) or [] if isinstance(h, dict) and _text(h.get("days")) and _text(h.get("time"))]
     if hours:
-        lines += [f"• {html.escape(_text(h['days']))}: <b>{html.escape(_text(h['time']))}</b>" for h in hours]
+        lines += [f"• {html.escape(_tr(info, h['days'], lang))}: <b>{html.escape(_text(h['time']))}</b>" for h in hours]
     else:
-        lines.append("Скоро добавим.")
-    note = _text(info.get("hours_note"))
+        lines.append(t("hours_soon", lang))
+    note = _tr(info, info.get("hours_note"), lang)
     if note:
         lines.append(f"<i>{html.escape(note)}</i>")
     address = _text(info.get("address"))
     phone = _text(info.get("phone"))
     if address or phone:
         lines.append("")
-        lines.append("📍 <b>Как нас найти</b>")
+        lines.append(t("find_us", lang))
         if address:
             lines.append(html.escape(address))
         if phone:
@@ -1318,8 +1409,8 @@ def club_hours_text(info: Dict[str, object]) -> str:
     return "\n".join(lines)
 
 
-def club_series_text(info: Dict[str, object]) -> str:
-    body = html.escape(_text(info.get("series_text")) or "Еженедельные турниры по CS2.")
+def club_series_text(info: Dict[str, object], lang: str) -> str:
+    body = html.escape(_tr(info, info.get("series_text"), lang) or t("series_default", lang))
     return f"🏆 <b>HardPoint Series</b>\n\n{body}"
 
 
@@ -1328,67 +1419,70 @@ def _webapp_button(label: str, view: str = "") -> Optional[InlineKeyboardButton]
     return InlineKeyboardButton(label, web_app=WebAppInfo(url)) if url else None
 
 
-def _back_row() -> List[InlineKeyboardButton]:
-    return [InlineKeyboardButton("« Меню", callback_data="club:menu")]
+def _back_row(lang: str) -> List[InlineKeyboardButton]:
+    return [InlineKeyboardButton(t("btn_back", lang), callback_data="club:menu")]
 
 
-def club_menu_keyboard(info: Dict[str, object]) -> InlineKeyboardMarkup:
+def club_menu_keyboard(info: Dict[str, object], lang: str) -> InlineKeyboardMarkup:
     rows: List[List[InlineKeyboardButton]] = [
         [
-            InlineKeyboardButton("💰 Цены", callback_data="club:prices"),
-            InlineKeyboardButton("🕒 Часы и адрес", callback_data="club:hours"),
+            InlineKeyboardButton(t("btn_prices", lang), callback_data="club:prices"),
+            InlineKeyboardButton(t("btn_hours", lang), callback_data="club:hours"),
         ],
-        [InlineKeyboardButton("🏆 Турниры HardPoint Series", callback_data="club:series")],
+        [InlineKeyboardButton(t("btn_series", lang), callback_data="club:series")],
     ]
     booking = _text(info.get("booking_url"))
     if booking:
-        rows.append([InlineKeyboardButton("📅 Забронировать место", url=booking)])
-    app_button = _webapp_button("📱 Открыть приложение")
+        rows.append([InlineKeyboardButton(t("btn_book", lang), url=booking)])
+    app_button = _webapp_button(t("btn_app", lang))
     if app_button:
         rows.append([app_button])
+    rows.append([InlineKeyboardButton(t("btn_lang", lang), callback_data="club:lang")])
     return InlineKeyboardMarkup(rows)
 
 
-def club_section(section: str, info: Dict[str, object]) -> tuple:
+def club_section(section: str, info: Dict[str, object], lang: str) -> tuple:
+    if section == "lang":
+        return t("lang_choose", lang), lang_keyboard(lang)
     if section == "prices":
         rows: List[List[InlineKeyboardButton]] = []
         booking = _text(info.get("booking_url"))
         if booking:
-            rows.append([InlineKeyboardButton("📅 Забронировать место", url=booking)])
-        rows.append([InlineKeyboardButton("🕒 Часы и адрес", callback_data="club:hours")])
-        app_button = _webapp_button("📱 Цены в приложении", "club")
+            rows.append([InlineKeyboardButton(t("btn_book", lang), url=booking)])
+        rows.append([InlineKeyboardButton(t("btn_hours", lang), callback_data="club:hours")])
+        app_button = _webapp_button(t("btn_app_prices", lang), "club")
         if app_button:
             rows.append([app_button])
-        rows.append(_back_row())
-        return club_prices_text(info), InlineKeyboardMarkup(rows)
+        rows.append(_back_row(lang))
+        return club_prices_text(info, lang), InlineKeyboardMarkup(rows)
     if section == "hours":
         rows = []
         map_url = _text(info.get("map_url"))
         if map_url:
-            rows.append([InlineKeyboardButton("🗺 Открыть на карте", url=map_url)])
+            rows.append([InlineKeyboardButton(t("btn_map", lang), url=map_url)])
         socials = []
         if _text(info.get("instagram")):
             socials.append(InlineKeyboardButton("Instagram", url=_text(info.get("instagram"))))
         if _text(info.get("discord")):
             socials.append(InlineKeyboardButton("Discord", url=_text(info.get("discord"))))
         if _text(info.get("website")):
-            socials.append(InlineKeyboardButton("Сайт", url=_text(info.get("website"))))
+            socials.append(InlineKeyboardButton(t("btn_site", lang), url=_text(info.get("website"))))
         if socials:
             rows.append(socials)
-        rows.append([InlineKeyboardButton("💰 Цены", callback_data="club:prices")])
-        rows.append(_back_row())
-        return club_hours_text(info), InlineKeyboardMarkup(rows)
+        rows.append([InlineKeyboardButton(t("btn_prices", lang), callback_data="club:prices")])
+        rows.append(_back_row(lang))
+        return club_hours_text(info, lang), InlineKeyboardMarkup(rows)
     if section == "series":
         rows = []
-        for label, view in (("🎮 Собрать команду", "series"), ("📡 Live-сетка", "live")):
-            button = _webapp_button(label, view)
+        for key, view in (("btn_team", "series"), ("btn_live", "live")):
+            button = _webapp_button(t(key, lang), view)
             if button:
                 rows.append([button])
         if FACEIT_HUB_URL:
             rows.append([InlineKeyboardButton("FACEIT Hub", url=FACEIT_HUB_URL)])
-        rows.append(_back_row())
-        return club_series_text(info), InlineKeyboardMarkup(rows)
-    return club_welcome_text(info), club_menu_keyboard(info)
+        rows.append(_back_row(lang))
+        return club_series_text(info, lang), InlineKeyboardMarkup(rows)
+    return club_welcome_text(info, lang), club_menu_keyboard(info, lang)
 
 
 def _hours_range(value: str) -> Optional[tuple]:
@@ -1539,20 +1633,21 @@ async def api_club(request: web.Request) -> web.Response:
 async def send_club_section(update: Update, context: ContextTypes.DEFAULT_TYPE, section: str) -> None:
     if not update.message:
         return
+    lang = lang_for_update(update)
     chat = update.effective_chat
     if chat and chat.type != ChatType.PRIVATE:
         # Web-app buttons only work in private chats: send people to the bot instead.
         username = context.bot.username
         keyboard = InlineKeyboardMarkup(
-            [[InlineKeyboardButton("Открыть бота HardPoint", url=f"https://t.me/{username}?start={section}")]]
+            [[InlineKeyboardButton(t("group_open_bot_btn", lang), url=f"https://t.me/{username}?start={section}")]]
         )
-        await update.message.reply_text("Цены, часы работы и турниры — в личке бота 👇", reply_markup=keyboard)
+        await update.message.reply_text(t("group_go_private", lang), reply_markup=keyboard)
         return
-    text, keyboard = club_section(section, load_club_info())
+    text, keyboard = club_section(section, load_club_info(), lang)
     await update.message.reply_text(text, parse_mode=ParseMode.HTML, reply_markup=keyboard, disable_web_page_preview=True)
 
 
-START_PAYLOAD_SECTIONS = {"prices": "prices", "hours": "hours", "address": "hours", "series": "series"}
+START_PAYLOAD_SECTIONS = {"prices": "prices", "hours": "hours", "address": "hours", "series": "series", "lang": "lang"}
 
 
 async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -1584,7 +1679,7 @@ async def club_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         return
     section = query.data.split(":", 1)[1]
     await query.answer()
-    text, keyboard = club_section(section, load_club_info())
+    text, keyboard = club_section(section, load_club_info(), lang_for_update(update))
     try:
         await query.edit_message_text(text, parse_mode=ParseMode.HTML, reply_markup=keyboard, disable_web_page_preview=True)
     except BadRequest as error:
@@ -1592,19 +1687,20 @@ async def club_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
             raise
 
 
+# Telegram shows the command list in the user's app language; other languages get English.
+COMMAND_LANGS = {"pl": "pl", "ru": "ru", "uk": "ru", "be": "ru", "kk": "ru", "": "en"}
+
+
 async def set_bot_commands(bot: Bot) -> None:
-    try:
-        await bot.set_my_commands(
-            [
-                ("menu", "Главное меню"),
-                ("prices", "Цены и абонементы"),
-                ("hours", "Часы работы и адрес"),
-                ("series", "Турниры HardPoint Series"),
-                ("app", "Открыть приложение"),
-            ]
-        )
-    except TelegramError:
-        logging.exception("Failed to set bot commands")
+    for code, lang in COMMAND_LANGS.items():
+        commands = [
+            (name, t(f"cmd_{name}", lang))
+            for name in ("menu", "prices", "hours", "series", "app", "lang")
+        ]
+        try:
+            await bot.set_my_commands(commands, language_code=code or None)
+        except TelegramError:
+            logging.exception("Failed to set bot commands for %r", code)
 
 
 def verify_init_data(init_data: str) -> Dict[str, str]:
@@ -1651,10 +1747,24 @@ async def api_save_club_login(request: web.Request) -> web.Response:
     try:
         payload = await request.json()
     except json.JSONDecodeError as error:
-        raise web.HTTPBadRequest(reason="\u041d\u0435\u0432\u0435\u0440\u043d\u044b\u0439 \u0444\u043e\u0440\u043c\u0430\u0442 \u0434\u0430\u043d\u043d\u044b\u0445") from error
+        raise web.HTTPBadRequest(reason="Неверный формат данных") from error
     club_login = normalize_club_login(payload.get("clubLogin", ""))
     save_club_login(int(user["id"]), club_login)
     return web.json_response({"ok": True, "clubLogin": club_login})
+
+
+async def api_save_lang(request: web.Request) -> web.Response:
+    """The mini-app reports its language so chat messages match it."""
+    user = user_from_init_data(request)
+    try:
+        payload = await request.json()
+    except json.JSONDecodeError as error:
+        raise web.HTTPBadRequest(reason="Bad JSON") from error
+    lang = str(payload.get("lang") or "")
+    if lang not in LANGS:
+        raise web.HTTPBadRequest(reason="Unknown language")
+    save_user_lang(int(user["id"]), lang, manual=bool(payload.get("manual")))
+    return web.json_response({"ok": True, "lang": stored_user_lang(int(user["id"]))})
 
 
 async def api_league(request: web.Request) -> web.Response:
@@ -1724,16 +1834,16 @@ async def api_league_register(request: web.Request) -> web.Response:
     try:
         payload = await request.json()
     except json.JSONDecodeError as error:
-        raise web.HTTPBadRequest(reason="\u041d\u0435\u0432\u0435\u0440\u043d\u044b\u0439 \u0444\u043e\u0440\u043c\u0430\u0442 \u0434\u0430\u043d\u043d\u044b\u0445") from error
+        raise web.HTTPBadRequest(reason="Неверный формат данных") from error
     game = normalize_league_game(payload.get("game"))
-    nick = normalize_league_name(payload.get("nick"), "\u041d\u0438\u043a")
+    nick = normalize_league_name(payload.get("nick"), "Ник")
     faceit_nick = str(payload.get("faceitNick") or "").strip()
 
     # Verify FACEIT nickname if provided
     if faceit_nick and FACEIT_API_KEY:
         player_data = await faceit_get_player(faceit_nick)
         if not player_data:
-            raise web.HTTPBadRequest(reason=f"FACEIT \u043d\u0438\u043a\u043d\u0435\u0439\u043c \u00ab{faceit_nick}\u00bb \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d. \u041f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 \u043f\u0440\u0430\u0432\u0438\u043b\u044c\u043d\u043e\u0441\u0442\u044c")
+            raise web.HTTPBadRequest(reason=f"FACEIT никнейм «{faceit_nick}» не найден. Проверьте правильность")
 
     with closing(db()) as connection:
         league_user = ensure_league_user(connection, user)
@@ -1751,17 +1861,17 @@ async def api_league_create_team(request: web.Request) -> web.Response:
     try:
         payload = await request.json()
     except json.JSONDecodeError as error:
-        raise web.HTTPBadRequest(reason="\u041d\u0435\u0432\u0435\u0440\u043d\u044b\u0439 \u0444\u043e\u0440\u043c\u0430\u0442 \u0434\u0430\u043d\u043d\u044b\u0445") from error
+        raise web.HTTPBadRequest(reason="Неверный формат данных") from error
     game = normalize_league_game(payload.get("game"))
     league_format = normalize_league_format(payload.get("format"), game)
-    name = normalize_league_name(payload.get("name"), "\u041d\u0430\u0437\u0432\u0430\u043d\u0438\u0435 \u043a\u043e\u043c\u0430\u043d\u0434\u044b")
+    name = normalize_league_name(payload.get("name"), "Название команды")
     with closing(db()) as connection:
         league_user = ensure_league_user(connection, user)
         season = league_season_for_game(connection, game, league_format)
         if league_user_team(connection, int(league_user["id"]), int(season["id"])):
-            raise web.HTTPBadRequest(reason="\u0412 \u044d\u0442\u043e\u043c \u0441\u0435\u0437\u043e\u043d\u0435 \u0443 \u0432\u0430\u0441 \u0443\u0436\u0435 \u0435\u0441\u0442\u044c \u043a\u043e\u043c\u0430\u043d\u0434\u0430")
+            raise web.HTTPBadRequest(reason="В этом сезоне у вас уже есть команда")
         if not str(league_user["game_nick_cs2"] or "").strip():
-            raise web.HTTPBadRequest(reason="\u0421\u043d\u0430\u0447\u0430\u043b\u0430 \u0443\u043a\u0430\u0436\u0438\u0442\u0435 \u0438\u0433\u0440\u043e\u0432\u043e\u0439 \u043d\u0438\u043a \u0434\u043b\u044f \u044d\u0442\u043e\u0439 \u0434\u0438\u0441\u0446\u0438\u043f\u043b\u0438\u043d\u044b")
+            raise web.HTTPBadRequest(reason="Сначала укажите игровой ник для этой дисциплины")
         token = league_invite_token(connection)
         cursor = connection.execute(
             """
@@ -1784,11 +1894,8 @@ async def api_league_create_team(request: web.Request) -> web.Response:
         if FACEIT_HUB_URL:
             try:
                 tg_id = int(league_user["tg_id"])
-                hub_msg = (
-                    f"\u0422\u0432\u043e\u044f \u043a\u043e\u043c\u0430\u043d\u0434\u0430 \u00ab{name}\u00bb \u0441\u043e\u0437\u0434\u0430\u043d\u0430!\n\n"
-                    f"\ud83c\udfae \u0412\u0441\u0442\u0443\u043f\u0438 \u0432 HardPoint Hub \u043d\u0430 FACEIT:\n{FACEIT_HUB_URL}\n\n"
-                    "\u041c\u0430\u0442\u0447\u0438 \u0442\u0443\u0440\u043d\u0438\u0440\u0430 \u0431\u0443\u0434\u0443\u0442 \u043f\u0440\u043e\u0445\u043e\u0434\u0438\u0442\u044c \u0447\u0435\u0440\u0435\u0437 FACEIT."
-                )
+                lang = lang_for_user(tg_id, str(user.get("language_code") or ""))
+                hub_msg = t("team_created", lang, team=name, hub=FACEIT_HUB_URL)
                 application: Application = request.app["telegram_application"]
                 await application.bot.send_message(chat_id=tg_id, text=hub_msg)
             except Exception:
@@ -1802,45 +1909,45 @@ async def api_league_join_team(request: web.Request) -> web.Response:
     try:
         payload = await request.json()
     except json.JSONDecodeError:
-        return league_error("bad_request", "\u041d\u0435\u0432\u0435\u0440\u043d\u044b\u0439 \u0444\u043e\u0440\u043c\u0430\u0442 \u0434\u0430\u043d\u043d\u044b\u0445", 400)
+        return league_error("bad_request", "Неверный формат данных", 400)
     try:
         invite_code = normalize_league_invite_code(payload.get("invite_code") or payload.get("code"))
     except ValueError:
-        return league_error("team_not_found", "\u041a\u043e\u043c\u0430\u043d\u0434\u0430 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u0430. \u041f\u0440\u043e\u0432\u0435\u0440\u044c \u043a\u043e\u0434", 404)
+        return league_error("team_not_found", "Команда не найдена. Проверь код", 404)
     captain_tg_id = 0
     captain_message = ""
     with closing(db()) as connection:
         league_user = ensure_league_user(connection, user)
         has_cs2_nick = bool(str(league_user["game_nick_cs2"] or "").strip())
         if not has_cs2_nick:
-            return league_error("no_nick", "\u0421\u043d\u0430\u0447\u0430\u043b\u0430 \u0443\u043a\u0430\u0436\u0438 \u0438\u0433\u0440\u043e\u0432\u043e\u0439 \u043d\u0438\u043a", 400)
+            return league_error("no_nick", "Сначала укажи игровой ник", 400)
         team = connection.execute(
             "SELECT * FROM league_teams WHERE invite_token = ?",
             (invite_code,),
         ).fetchone()
         if not team:
-            return league_error("team_not_found", "\u041a\u043e\u043c\u0430\u043d\u0434\u0430 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u0430. \u041f\u0440\u043e\u0432\u0435\u0440\u044c \u043a\u043e\u0434", 404)
+            return league_error("team_not_found", "Команда не найдена. Проверь код", 404)
         if str(team["status"]) not in {"pending", "active"}:
-            return league_error("team_rejected", "\u042d\u0442\u0430 \u043a\u043e\u043c\u0430\u043d\u0434\u0430 \u043d\u0435 \u043f\u0440\u0438\u043d\u044f\u0442\u0430 \u0432 \u043b\u0438\u0433\u0443", 403)
+            return league_error("team_rejected", "Эта команда не принята в лигу", 403)
         if str(team["game"]) != "cs2" or not str(league_user["game_nick_cs2"] or "").strip():
-            return league_error("wrong_discipline", "\u042d\u0442\u043e\u0442 \u043a\u043e\u0434 \u0434\u043b\u044f \u0434\u0440\u0443\u0433\u043e\u0439 \u0434\u0438\u0441\u0446\u0438\u043f\u043b\u0438\u043d\u044b", 409)
+            return league_error("wrong_discipline", "Этот код для другой дисциплины", 409)
         existing_team = league_user_team(connection, int(league_user["id"]), int(team["season_id"]))
         if existing_team:
-            return league_error("already_in_team", "\u0422\u044b \u0443\u0436\u0435 \u0432 \u043a\u043e\u043c\u0430\u043d\u0434\u0435 \u044d\u0442\u043e\u0433\u043e \u0441\u0435\u0437\u043e\u043d\u0430", 409)
+            return league_error("already_in_team", "Ты уже в команде этого сезона", 409)
         member_count_row = connection.execute(
             "SELECT COUNT(*) AS total FROM league_team_members WHERE team_id = ?",
             (int(team["id"]),),
         ).fetchone()
         member_count = int(member_count_row["total"] or 0)
         if member_count >= league_team_limit(team):
-            return league_error("team_full", "\u0421\u043e\u0441\u0442\u0430\u0432 \u043a\u043e\u043c\u0430\u043d\u0434\u044b \u0437\u0430\u043f\u043e\u043b\u043d\u0435\u043d", 409)
+            return league_error("team_full", "Состав команды заполнен", 409)
         try:
             connection.execute(
                 "INSERT INTO league_team_members (team_id, user_id, season_id, joined_at) VALUES (?, ?, ?, ?)",
                 (int(team["id"]), int(league_user["id"]), int(team["season_id"]), utc_now()),
             )
         except sqlite3.IntegrityError:
-            return league_error("already_in_team", "\u0422\u044b \u0443\u0436\u0435 \u0432 \u043a\u043e\u043c\u0430\u043d\u0434\u0435 \u044d\u0442\u043e\u0433\u043e \u0441\u0435\u0437\u043e\u043d\u0430", 409)
+            return league_error("already_in_team", "Ты уже в команде этого сезона", 409)
         captain = connection.execute(
             "SELECT * FROM league_users WHERE id = ?",
             (int(team["captain_id"]),),
@@ -1852,10 +1959,10 @@ async def api_league_join_team(request: web.Request) -> web.Response:
         captain_tg_id = int(captain["tg_id"]) if captain else 0
         username = str(league_user["username"] or "").strip()
         player_name = f"@{username}" if username else f"id {league_user['tg_id']}"
-        captain_message = (
-            "\ud83c\udfae \u041d\u043e\u0432\u044b\u0439 \u0438\u0433\u0440\u043e\u043a \u0432 \u043a\u043e\u043c\u0430\u043d\u0434\u0435!\n"
-            f"{player_name} \u0432\u0441\u0442\u0443\u043f\u0438\u043b \u0432 \u0442\u0432\u043e\u044e \u043a\u043e\u043c\u0430\u043d\u0434\u0443 \u00ab{team['name']}\u00bb.\n"
-            f"\u0422\u0435\u043a\u0443\u0449\u0438\u0439 \u0441\u043e\u0441\u0442\u0430\u0432: {member_count} \u0438\u0433\u0440\u043e\u043a\u043e\u0432."
+        captain_lang = lang_for_user(captain_tg_id)
+        captain_message = t(
+            "player_joined", captain_lang, player=player_name, team=team["name"],
+            count=member_count, players=players_word(int(member_count), captain_lang),
         )
         data = serialize_league(connection, user)
         response_team = serialize_league_team(connection, team)
@@ -1886,18 +1993,18 @@ async def api_league_update_team(request: web.Request) -> web.Response:
     try:
         payload = await request.json()
     except json.JSONDecodeError as error:
-        raise web.HTTPBadRequest(reason="\u041d\u0435\u0432\u0435\u0440\u043d\u044b\u0439 \u0444\u043e\u0440\u043c\u0430\u0442 \u0434\u0430\u043d\u043d\u044b\u0445") from error
+        raise web.HTTPBadRequest(reason="Неверный формат данных") from error
     status = str(payload.get("status", "")).strip().lower()
     if status not in {"active", "rejected"}:
-        raise web.HTTPBadRequest(reason="\u041d\u0435\u0432\u0435\u0440\u043d\u044b\u0439 \u0441\u0442\u0430\u0442\u0443\u0441 \u0437\u0430\u044f\u0432\u043a\u0438")
+        raise web.HTTPBadRequest(reason="Неверный статус заявки")
     team_id = int(payload.get("teamId") or 0)
     with closing(db()) as connection:
         ensure_league_user(connection, user)
         if not is_league_admin(connection, int(user["id"])):
-            raise web.HTTPForbidden(reason="\u0414\u043e\u0441\u0442\u0443\u043f\u043d\u043e \u0442\u043e\u043b\u044c\u043a\u043e \u0430\u0434\u043c\u0438\u043d\u0443")
+            raise web.HTTPForbidden(reason="Доступно только админу")
         row = connection.execute("SELECT id FROM league_teams WHERE id = ?", (team_id,)).fetchone()
         if not row:
-            raise web.HTTPBadRequest(reason="\u041a\u043e\u043c\u0430\u043d\u0434\u0430 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u0430")
+            raise web.HTTPBadRequest(reason="Команда не найдена")
         connection.execute("UPDATE league_teams SET status = ? WHERE id = ?", (status, team_id))
         data = serialize_league(connection, user)
         connection.commit()
@@ -1909,7 +2016,7 @@ async def api_league_report_match(request: web.Request) -> web.Response:
     try:
         payload = await request.json()
     except json.JSONDecodeError as error:
-        raise web.HTTPBadRequest(reason="\u041d\u0435\u0432\u0435\u0440\u043d\u044b\u0439 \u0444\u043e\u0440\u043c\u0430\u0442 \u0434\u0430\u043d\u043d\u044b\u0445") from error
+        raise web.HTTPBadRequest(reason="Неверный формат данных") from error
     match_id = int(payload.get("matchId") or 0)
     score_own = int(payload.get("scoreOwn") or 0)
     score_opponent = int(payload.get("scoreOpponent") or 0)
@@ -1917,7 +2024,7 @@ async def api_league_report_match(request: web.Request) -> web.Response:
         league_user = ensure_league_user(connection, user)
         match = connection.execute("SELECT * FROM league_matches WHERE id = ?", (match_id,)).fetchone()
         if not match:
-            raise web.HTTPBadRequest(reason="\u041c\u0430\u0442\u0447 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d")
+            raise web.HTTPBadRequest(reason="Матч не найден")
         captain_team = connection.execute(
             """
             SELECT * FROM league_teams
@@ -1926,7 +2033,7 @@ async def api_league_report_match(request: web.Request) -> web.Response:
             (int(league_user["id"]), int(match["team1_id"]), int(match["team2_id"])),
         ).fetchone()
         if not captain_team:
-            raise web.HTTPForbidden(reason="\u0420\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442 \u043c\u043e\u0436\u0435\u0442 \u0432\u043d\u0435\u0441\u0442\u0438 \u0442\u043e\u043b\u044c\u043a\u043e \u043a\u0430\u043f\u0438\u0442\u0430\u043d \u043a\u043e\u043c\u0430\u043d\u0434\u044b")
+            raise web.HTTPForbidden(reason="Результат может внести только капитан команды")
         connection.execute(
             """
             INSERT INTO league_match_reports (match_id, reported_by, score_own, score_opponent, created_at)
@@ -1968,7 +2075,7 @@ async def api_bracket(request: web.Request) -> web.Response:
             (fmt, fmt),
         ).fetchone()
         if not season:
-            return web.json_response({"bracket": None, "message": "\u041d\u0435\u0442 \u0430\u043a\u0442\u0438\u0432\u043d\u043e\u0433\u043e \u0441\u0435\u0437\u043e\u043d\u0430"})
+            return web.json_response({"bracket": None, "message": "Нет активного сезона"})
         tournament = connection.execute(
             "SELECT * FROM tournaments WHERE season_id = ? AND format = ? AND status IN ('active','finished') ORDER BY id DESC LIMIT 1",
             (int(season["id"]), fmt),
@@ -1990,7 +2097,7 @@ async def api_bracket(request: web.Request) -> web.Response:
                 "status": "registration",
                 "registeredTeams": int(reg_count),
                 "nextBracketAt": utc_iso(next_bracket_generation()),
-                "message": "\u0421\u0435\u0442\u043a\u0430 \u0431\u0443\u0434\u0435\u0442 \u0441\u0433\u0435\u043d\u0435\u0440\u0438\u0440\u043e\u0432\u0430\u043d\u0430 \u0432 \u043f\u043e\u043d\u0435\u0434\u0435\u043b\u044c\u043d\u0438\u043a \u0432 04:00"
+                "message": "Сетка будет сгенерирована в понедельник в 04:00"
             })
         bracket = serialize_bracket(connection, int(tournament["id"]))
         reg_count = connection.execute(
@@ -2006,19 +2113,19 @@ async def api_bracket_register(request: web.Request) -> web.Response:
     try:
         payload = await request.json()
     except json.JSONDecodeError as error:
-        raise web.HTTPBadRequest(reason="\u041d\u0435\u0432\u0435\u0440\u043d\u044b\u0439 \u0444\u043e\u0440\u043c\u0430\u0442 \u0434\u0430\u043d\u043d\u044b\u0445") from error
+        raise web.HTTPBadRequest(reason="Неверный формат данных") from error
     fmt = str(payload.get("format", "5x5"))
     with closing(db()) as connection:
         league_user = ensure_league_user(connection, user)
         season = league_season_for_game(connection, "cs2", fmt)
         team = league_user_team(connection, int(league_user["id"]), int(season["id"]))
         if not team:
-            raise web.HTTPBadRequest(reason="\u0421\u043d\u0430\u0447\u0430\u043b\u0430 \u0441\u043e\u0437\u0434\u0430\u0439 \u0438\u043b\u0438 \u0432\u0441\u0442\u0443\u043f\u0438 \u0432 \u043a\u043e\u043c\u0430\u043d\u0434\u0443")
+            raise web.HTTPBadRequest(reason="Сначала создай или вступи в команду")
         if str(team["status"]) != "active":
-            raise web.HTTPBadRequest(reason="\u041a\u043e\u043c\u0430\u043d\u0434\u0430 \u0435\u0449\u0451 \u043d\u0435 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0430 \u0430\u0434\u043c\u0438\u043d\u0438\u0441\u0442\u0440\u0430\u0442\u043e\u0440\u043e\u043c")
+            raise web.HTTPBadRequest(reason="Команда ещё не подтверждена администратором")
         tournament = get_or_create_tournament(connection, int(season["id"]), fmt)
         if str(tournament["status"]) != "registration":
-            raise web.HTTPBadRequest(reason="\u0420\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044f \u043d\u0430 \u044d\u0442\u043e\u0442 \u0442\u0443\u0440\u043d\u0438\u0440 \u0437\u0430\u043a\u0440\u044b\u0442\u0430")
+            raise web.HTTPBadRequest(reason="Регистрация на этот турнир закрыта")
         register_team_for_tournament(connection, int(tournament["id"]), int(team["id"]))
         connection.commit()
         reg_count = connection.execute(
@@ -2027,7 +2134,7 @@ async def api_bracket_register(request: web.Request) -> web.Response:
         ).fetchone()["c"]
         return web.json_response({
             "ok": True,
-            "message": f"\u041a\u043e\u043c\u0430\u043d\u0434\u0430 \u0437\u0430\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u043e\u0432\u0430\u043d\u0430! \u0412\u0441\u0435\u0433\u043e \u043a\u043e\u043c\u0430\u043d\u0434: {reg_count}",
+            "message": f"Команда зарегистрирована! Всего команд: {reg_count}",
             "registeredTeams": int(reg_count),
         })
 
@@ -2164,10 +2271,10 @@ async def api_faceit_verify(request: web.Request) -> web.Response:
     user_from_init_data(request)
     nickname = request.query.get("nickname", "").strip()
     if not nickname:
-        raise web.HTTPBadRequest(reason="\u0423\u043a\u0430\u0436\u0438\u0442\u0435 FACEIT \u043d\u0438\u043a\u043d\u0435\u0439\u043c")
+        raise web.HTTPBadRequest(reason="Укажите FACEIT никнейм")
     player = await faceit_get_player(nickname)
     if not player:
-        return web.json_response({"ok": False, "message": "\u041d\u0438\u043a\u043d\u0435\u0439\u043c \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d \u043d\u0430 FACEIT"})
+        return web.json_response({"ok": False, "message": "Никнейм не найден на FACEIT"})
     return web.json_response({
         "ok": True,
         "player": {
@@ -2264,6 +2371,7 @@ async def start_web_server(application: Application) -> web.AppRunner:
     web_app.router.add_get("/api/club", api_club)
     web_app.router.add_get("/api/me", api_me)
     web_app.router.add_post("/api/club-login", api_save_club_login)
+    web_app.router.add_post("/api/lang", api_save_lang)
     web_app.router.add_get("/api/league", api_league)
     web_app.router.add_get("/api/league/seasons/active", api_league_active_seasons)
     web_app.router.add_get("/league/seasons/active", api_league_active_seasons)
@@ -2319,18 +2427,11 @@ async def _notify_captains(bot: Bot, connection: sqlite3.Connection, tournament_
             "SELECT lu.tg_id, lu.username FROM league_teams lt JOIN league_users lu ON lu.id = lt.captain_id WHERE lt.id = ?",
             (match["team2_id"],),
         ).fetchone()
-        cap1_tag = f"@{cap1['username']}" if cap1 and cap1["username"] else "\u041a\u0430\u043f\u0438\u0442\u0430\u043d 1"
-        cap2_tag = f"@{cap2['username']}" if cap2 and cap2["username"] else "\u041a\u0430\u043f\u0438\u0442\u0430\u043d 2"
-        hub_line = f"\n\ud83c\udfae FACEIT Hub: {FACEIT_HUB_URL}" if FACEIT_HUB_URL else ""
-        msg = (
-            "\u2694\ufe0f \u041c\u0430\u0442\u0447 \u0442\u0443\u0440\u043d\u0438\u0440\u0430\n\n"
-            f"\ud83d\udfe2 {t1['name']} vs {t2['name']}\n\n"
-            f"\u041a\u0430\u043f\u0438\u0442\u0430\u043d\u044b: {cap1_tag} \u0438 {cap2_tag}\n"
-            "\u0414\u043e\u0433\u043e\u0432\u043e\u0440\u0438\u0442\u0435\u0441\u044c \u043e \u0432\u0440\u0435\u043c\u0435\u043d\u0438 \u043c\u0430\u0442\u0447\u0430 \u0437\u0434\u0435\u0441\u044c.\n"
-            "\u0418\u0433\u0440\u0430\u0439\u0442\u0435 \u0434\u043e \u0432\u043e\u0441\u043a\u0440\u0435\u0441\u0435\u043d\u044c\u044f 23:59"
-            f"{hub_line}\n\n"
-            "\u041f\u043e\u0441\u043b\u0435 \u043c\u0430\u0442\u0447\u0430 \u0432\u043d\u0435\u0441\u0438\u0442\u0435 \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442 \u0432 \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0438."
-        )
+        group_lang = default_chat_lang()
+        cap1_tag = f"@{cap1['username']}" if cap1 and cap1["username"] else t("captain_n", group_lang, n=1)
+        cap2_tag = f"@{cap2['username']}" if cap2 and cap2["username"] else t("captain_n", group_lang, n=2)
+        hub_line = t("hub_line", group_lang, hub=FACEIT_HUB_URL) if FACEIT_HUB_URL else ""
+        msg = t("match_group", group_lang, t1=t1["name"], t2=t2["name"], c1=cap1_tag, c2=cap2_tag, hub=hub_line)
         if CAPTAIN_GROUP_ID:
             try:
                 await bot.send_message(chat_id=CAPTAIN_GROUP_ID, text=msg)
@@ -2339,9 +2440,10 @@ async def _notify_captains(bot: Bot, connection: sqlite3.Connection, tournament_
         for cap in [cap1, cap2]:
             if cap:
                 try:
+                    cap_lang = lang_for_user(int(cap["tg_id"]))
                     await bot.send_message(
                         chat_id=int(cap["tg_id"]),
-                        text=f"\ud83c\udfc6 \u0421\u0435\u0442\u043a\u0430 \u0442\u0443\u0440\u043d\u0438\u0440\u0430 \u0433\u043e\u0442\u043e\u0432\u0430!\n\n{t1['name']} vs {t2['name']}\n\n\u041e\u0442\u043a\u0440\u043e\u0439 \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435 \u2192 LIVE \u0447\u0442\u043e\u0431\u044b \u0432\u0438\u0434\u0435\u0442\u044c \u0441\u0435\u0442\u043a\u0443."
+                        text=t("match_captain", cap_lang, t1=t1["name"], t2=t2["name"]),
                     )
                 except TelegramError:
                     pass
@@ -2371,11 +2473,8 @@ async def generate_weekly_brackets(bot: Bot) -> None:
                 (int(tournament["id"]),),
             ).fetchone()["c"])
             if reg_count < 4:
-                msg = (
-                    f"\u26a0\ufe0f \u0422\u0443\u0440\u043d\u0438\u0440 {fmt} \u043d\u0435 \u0441\u0442\u0430\u0440\u0442\u0443\u0435\u0442\n"
-                    f"\u0417\u0430\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u043e\u0432\u0430\u043b\u043e\u0441\u044c {reg_count} \u043a\u043e\u043c\u0430\u043d\u0434. \u041c\u0438\u043d\u0438\u043c\u0443\u043c 4.\n"
-                    "\u0420\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044f \u043f\u0440\u043e\u0434\u043e\u043b\u0436\u0430\u0435\u0442\u0441\u044f \u0434\u043e \u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0435\u0433\u043e \u0432\u043e\u0441\u043a\u0440\u0435\u0441\u0435\u043d\u044c\u044f."
-                )
+                group_lang = default_chat_lang()
+                msg = t("not_enough_teams", group_lang, fmt=fmt, count=reg_count, teams=teams_word(reg_count, group_lang))
                 await _notify_group(bot, msg)
                 continue
             result = generate_bracket(connection, int(tournament["id"]))
@@ -2384,16 +2483,10 @@ async def generate_weekly_brackets(bot: Bot) -> None:
                 size = result["size"]
                 participating = result["participating"]
                 reserve = result["reserve"]
-                reserve_text = f"\u0420\u0435\u0437\u0435\u0440\u0432: {reserve} \u043a\u043e\u043c\u0430\u043d\u0434" if reserve else ""
-                hub_line = f"\n\ud83c\udfae FACEIT Hub: {FACEIT_HUB_URL}" if FACEIT_HUB_URL else ""
-                msg = (
-                    f"\ud83c\udfc6 \u0422\u0443\u0440\u043d\u0438\u0440 HardPoint Series \u2014 {fmt}\n\n"
-                    "\u0421\u0435\u0442\u043a\u0430 \u0441\u0433\u0435\u043d\u0435\u0440\u0438\u0440\u043e\u0432\u0430\u043d\u0430!\n"
-                    f"\u0423\u0447\u0430\u0441\u0442\u043d\u0438\u043a\u043e\u0432: {participating} \u0438\u0437 {size}\n"
-                    f"{reserve_text}"
-                    f"{hub_line}\n\n"
-                    "\u041e\u0442\u043a\u0440\u043e\u0439 \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435 \u0447\u0442\u043e\u0431\u044b \u043f\u043e\u0441\u043c\u043e\u0442\u0440\u0435\u0442\u044c \u0441\u0435\u0442\u043a\u0443 \u2014 \u043a\u043d\u043e\u043f\u043a\u0430 LIVE"
-                )
+                group_lang = default_chat_lang()
+                reserve_text = t("reserve", group_lang, count=reserve, teams=teams_word(int(reserve), group_lang)) if reserve else ""
+                hub_line = t("hub_line", group_lang, hub=FACEIT_HUB_URL) if FACEIT_HUB_URL else ""
+                msg = t("bracket_ready", group_lang, fmt=fmt, n=participating, size=size, reserve=reserve_text, hub=hub_line)
                 await _notify_group(bot, msg)
                 await _notify_captains(bot, connection, int(tournament["id"]))
 
@@ -2420,6 +2513,8 @@ def build_application() -> Application:
     application.add_handler(CommandHandler("hours", hours_command))
     application.add_handler(CommandHandler("series", series_command))
     application.add_handler(CallbackQueryHandler(club_callback, pattern=r"^club:"))
+    application.add_handler(CallbackQueryHandler(lang_callback, pattern=r"^lang:"))
+    application.add_handler(CommandHandler("lang", lang_command))
     application.add_handler(CommandHandler(["new", "changes"], whats_new))
     application.add_handler(CommandHandler("chatid", chat_id))
     application.add_handler(CommandHandler("app", app_command))
