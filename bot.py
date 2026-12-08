@@ -2091,7 +2091,15 @@ async def api_league_update_team(request: web.Request) -> web.Response:
         connection.execute("UPDATE league_teams SET status = ? WHERE id = ?", (status, team_id))
         data = serialize_league(connection, user)
         connection.commit()
-        return web.json_response({"ok": True, "league": data})
+        captain = connection.execute(
+            "SELECT lt.name, lu.tg_id FROM league_teams lt JOIN league_users lu ON lu.id = lt.captain_id WHERE lt.id = ?",
+            (team_id,),
+        ).fetchone()
+    if status == "active" and captain:
+        # Approved team: its captain gets a personal link to the captains chat.
+        application: Application = request.app["telegram_application"]
+        await invite_captain_to_group(application.bot, int(captain["tg_id"]), str(captain["name"]))
+    return web.json_response({"ok": True, "league": data})
 
 
 async def api_league_report_match(request: web.Request) -> web.Response:
@@ -2497,6 +2505,33 @@ async def _notify_group(bot: Bot, text: str) -> None:
         logging.exception("Failed to notify group")
 
 
+async def invite_captain_to_group(bot: Bot, tg_id: int, team_name: str) -> str:
+    """Send a captain a one-person invite link to the captains chat.
+    Returns 'member' (already there), 'sent', 'blocked' (bot can't DM them) or 'off'."""
+    if not CAPTAIN_GROUP_ID or not tg_id:
+        return "off"
+    try:
+        member = await bot.get_chat_member(CAPTAIN_GROUP_ID, tg_id)
+        if member.status in ("member", "administrator", "creator", "restricted"):
+            return "member"
+    except TelegramError:
+        pass  # never been in the chat
+    try:
+        link = await bot.create_chat_invite_link(CAPTAIN_GROUP_ID, member_limit=1, name=f"captain {team_name}"[:32])
+    except TelegramError:
+        logging.exception("Failed to create captains chat invite")
+        return "off"
+    try:
+        await bot.send_message(chat_id=tg_id, text=t("captain_invite", lang_for_user(tg_id), team=team_name, link=link.invite_link))
+        return "sent"
+    except TelegramError:
+        try:
+            await bot.revoke_chat_invite_link(CAPTAIN_GROUP_ID, link.invite_link)
+        except TelegramError:
+            pass
+        return "blocked"
+
+
 async def _notify_captains(bot: Bot, connection: sqlite3.Connection, tournament_id: int) -> None:
     matches = connection.execute(
         "SELECT * FROM tournament_bracket_matches WHERE tournament_id = ? AND round = 1 AND status = 'pending'",
@@ -2525,8 +2560,9 @@ async def _notify_captains(bot: Bot, connection: sqlite3.Connection, tournament_
                 await bot.send_message(chat_id=CAPTAIN_GROUP_ID, text=msg)
             except TelegramError:
                 logging.exception("Failed to send to captain group")
-        for cap in [cap1, cap2]:
+        for cap, team in [(cap1, t1), (cap2, t2)]:
             if cap:
+                await invite_captain_to_group(bot, int(cap["tg_id"]), str(team["name"]))
                 try:
                     cap_lang = lang_for_user(int(cap["tg_id"]))
                     await bot.send_message(

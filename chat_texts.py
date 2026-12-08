@@ -183,6 +183,14 @@ T: Dict[str, Dict[str, str]] = {
         "ru": "🏆 Сетка турнира готова!\n\n{t1} vs {t2}\n\nОткрой приложение → LIVE чтобы видеть сетку.",
         "en": "🏆 The tournament bracket is ready!\n\n{t1} vs {t2}\n\nOpen the app → LIVE to see the bracket.",
     },
+    "captain_invite": {
+        "pl": "👋 Jesteś kapitanem drużyny „{team}”.\n\nDołącz do czatu kapitanów HP Series — tu ustalamy godziny meczów "
+              "i pary turnieju:\n{link}\n\nLink jest osobisty i działa tylko dla jednej osoby.",
+        "ru": "👋 Ты капитан команды «{team}».\n\nВступай в чат капитанов HP Series — здесь договариваемся о времени матчей "
+              "и публикуем пары турнира:\n{link}\n\nСсылка личная и сработает только для одного человека.",
+        "en": "👋 You are the captain of “{team}”.\n\nJoin the HP Series captains chat — this is where we agree on match times "
+              "and post the tournament pairs:\n{link}\n\nThe link is personal and works for one person only.",
+    },
     "hub_line": {"pl": "\n🎮 FACEIT Hub: {hub}", "ru": "\n🎮 FACEIT Hub: {hub}", "en": "\n🎮 FACEIT Hub: {hub}"},
     "not_enough_teams": {
         "pl": "⚠️ Turniej {fmt} nie wystartuje\nZapisało się: {count} {teams}. Minimum 4.\nZapisy trwają do następnej niedzieli.",
