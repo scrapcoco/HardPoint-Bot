@@ -191,6 +191,24 @@ T: Dict[str, Dict[str, str]] = {
         "en": "👋 You are the captain of “{team}”.\n\nJoin the HP Series captains chat — this is where we agree on match times "
               "and post the tournament pairs:\n{link}\n\nThe link is personal and works for one person only.",
     },
+    "next_match_group": {
+        "pl": "⚔️ {stage}\n\n🟢 {t1} vs {t2}\n\nKapitanowie: {c1} i {c2}\nUmówcie się tutaj na godzinę meczu.\n"
+              "Zagrajcie do niedzieli 23:59{hub}\n\nPo meczu wpiszcie wynik w aplikacji.",
+        "ru": "⚔️ {stage}\n\n🟢 {t1} vs {t2}\n\nКапитаны: {c1} и {c2}\nДоговоритесь о времени матча здесь.\n"
+              "Играйте до воскресенья 23:59{hub}\n\nПосле матча внесите результат в приложении.",
+        "en": "⚔️ {stage}\n\n🟢 {t1} vs {t2}\n\nCaptains: {c1} and {c2}\nAgree on the match time here.\n"
+              "Play by Sunday 23:59{hub}\n\nAfter the match, enter the score in the app.",
+    },
+    "next_match_captain": {
+        "pl": "⚔️ Następny mecz — {stage}\n\n{t1} vs {t2}\n\nUmów godzinę w czacie kapitanów. Otwórz aplikację → LIVE.",
+        "ru": "⚔️ Следующий матч — {stage}\n\n{t1} vs {t2}\n\nДоговорись о времени в чате капитанов. Открой приложение → LIVE.",
+        "en": "⚔️ Next match — {stage}\n\n{t1} vs {t2}\n\nAgree on the time in the captains chat. Open the app → LIVE.",
+    },
+    "stage_final": {"pl": "🏆 Finał", "ru": "🏆 Финал", "en": "🏆 Final"},
+    "stage_third": {"pl": "🥉 Mecz o 3. miejsce", "ru": "🥉 Матч за 3-е место", "en": "🥉 Third-place match"},
+    "stage_semi": {"pl": "Półfinał", "ru": "Полуфинал", "en": "Semi-final"},
+    "stage_quarter": {"pl": "Ćwierćfinał", "ru": "1/4 финала", "en": "Quarter-final"},
+    "stage_round": {"pl": "Mecz turnieju", "ru": "Матч турнира", "en": "Tournament match"},
     "hub_line": {"pl": "\n🎮 FACEIT Hub: {hub}", "ru": "\n🎮 FACEIT Hub: {hub}", "en": "\n🎮 FACEIT Hub: {hub}"},
     "not_enough_teams": {
         "pl": "⚠️ Turniej {fmt} nie wystartuje\nZapisało się: {count} {teams}. Minimum 4.\nZapisy trwają do następnej niedzieli.",

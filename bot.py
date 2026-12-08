@@ -1069,6 +1069,24 @@ def bracket_size_for_count(count: int) -> int:
     return VALID_BRACKET_SIZES[-1]
 
 
+def _spread_byes(team_ids: List[Optional[int]], size: int) -> List[Optional[int]]:
+    """First-round slots: every empty slot faces a team (no empty-vs-empty match), and the
+    bye matches are spread out — odd matches first, then even — so two bye teams don't
+    land in the same next-round match while there are teams that still have to play."""
+    pairs = size // 2
+    byes = size - len(team_ids)
+    order = list(range(0, pairs, 2)) + list(range(1, pairs, 2))
+    bye_matches = set(order[:byes])
+    slots: List[Optional[int]] = []
+    teams = iter(team_ids)
+    for i in range(pairs):
+        if i in bye_matches:
+            slots += [next(teams, None), None]
+        else:
+            slots += [next(teams, None), next(teams, None)]
+    return slots
+
+
 def generate_bracket(connection: sqlite3.Connection, tournament_id: int) -> Dict[str, object]:
     regs = connection.execute(
         "SELECT * FROM tournament_registrations WHERE tournament_id = ? AND status = 'registered' ORDER BY priority ASC",
@@ -1092,8 +1110,7 @@ def generate_bracket(connection: sqlite3.Connection, tournament_id: int) -> Dict
         )
     team_ids = [reg["team_id"] for reg in participating]
     random.shuffle(team_ids)
-    while len(team_ids) < size:
-        team_ids.append(None)
+    team_ids = _spread_byes(team_ids, size)
     num_rounds = size.bit_length() - 1
     match_num = 1
     now = utc_now()
@@ -2363,9 +2380,11 @@ async def api_bracket_result(request: web.Request) -> web.Response:
             "SELECT * FROM league_teams WHERE captain_id = ? AND id IN (?, ?)",
             (int(league_user["id"]), int(match["team1_id"]), int(match["team2_id"])),
         ).fetchone()
+        ready_before = ready_bracket_match_ids(connection, tournament_id)
         if admin and (not captain_team or payload.get("asAdmin")):
             _apply_bracket_result(connection, match, score1, score2)
             connection.commit()
+            _announce_later(request, tournament_id, ready_before)
             return web.json_response({"ok": True, "message": "Счёт засчитан администратором.", "bracket": serialize_bracket(connection, tournament_id)})
         if not captain_team:
             return web.json_response({"ok": False, "message": "Счёт вносят только капитаны этих команд."}, status=403)
@@ -2393,7 +2412,24 @@ async def api_bracket_result(request: web.Request) -> web.Response:
             message = "Счёт не совпадает с версией соперника. Матч отмечен как спорный — решит администратор."
         connection.commit()
         bracket = serialize_bracket(connection, tournament_id)
+    _announce_later(request, tournament_id, ready_before)
     return web.json_response({"ok": True, "message": message, "bracket": bracket})
+
+
+def _announce_later(request: web.Request, tournament_id: int, ready_before: set) -> None:
+    """Announce next-round matches in the background, so the app gets its answer right away."""
+    application: Application = request.app["telegram_application"]
+
+    async def run() -> None:
+        with closing(db()) as connection:
+            await notify_new_bracket_matches(application.bot, connection, tournament_id, ready_before)
+
+    task = asyncio.create_task(run())
+    _background_tasks.add(task)
+    task.add_done_callback(_background_tasks.discard)
+
+
+_background_tasks: set = set()
 
 
 FACEIT_ROOM_RE = re.compile(r"^https://(www\.)?faceit\.com/[A-Za-z0-9_./\-]+$")
@@ -2602,45 +2638,91 @@ async def invite_captain_to_group(bot: Bot, tg_id: int, team_name: str) -> str:
         return "blocked"
 
 
-async def _notify_captains(bot: Bot, connection: sqlite3.Connection, tournament_id: int) -> None:
-    matches = connection.execute(
-        "SELECT * FROM tournament_bracket_matches WHERE tournament_id = ? AND round = 1 AND status = 'pending'",
-        (tournament_id,),
-    ).fetchall()
-    for match in matches:
-        t1 = _team_brief(connection, match["team1_id"])
-        t2 = _team_brief(connection, match["team2_id"])
-        if not t1 or not t2:
-            continue
-        cap1 = connection.execute(
-            "SELECT lu.tg_id, lu.username FROM league_teams lt JOIN league_users lu ON lu.id = lt.captain_id WHERE lt.id = ?",
-            (match["team1_id"],),
-        ).fetchone()
-        cap2 = connection.execute(
-            "SELECT lu.tg_id, lu.username FROM league_teams lt JOIN league_users lu ON lu.id = lt.captain_id WHERE lt.id = ?",
-            (match["team2_id"],),
-        ).fetchone()
-        group_lang = default_chat_lang()
-        cap1_tag = f"@{cap1['username']}" if cap1 and cap1["username"] else t("captain_n", group_lang, n=1)
-        cap2_tag = f"@{cap2['username']}" if cap2 and cap2["username"] else t("captain_n", group_lang, n=2)
-        hub_line = t("hub_line", group_lang, hub=FACEIT_HUB_URL) if FACEIT_HUB_URL else ""
+def _match_stage(connection: sqlite3.Connection, match: sqlite3.Row) -> str:
+    """Stage key for chat texts: first / final / third / semi / quarter / round."""
+    final_round = int(connection.execute(
+        "SELECT MAX(round) AS r FROM tournament_bracket_matches WHERE tournament_id = ?", (int(match["tournament_id"]),)
+    ).fetchone()["r"])
+    rnd = int(match["round"])
+    if rnd == 1:
+        return "first"
+    if rnd == final_round:
+        return "third" if int(match["match_number"]) == 2 else "final"
+    if rnd == final_round - 1:
+        return "semi"
+    if rnd == final_round - 2:
+        return "quarter"
+    return "round"
+
+
+def ready_bracket_match_ids(connection: sqlite3.Connection, tournament_id: int) -> set:
+    """Matches that have both teams and are still to be played."""
+    return {
+        int(r["id"]) for r in connection.execute(
+            "SELECT id FROM tournament_bracket_matches WHERE tournament_id = ? AND status = 'pending' "
+            "AND team1_id IS NOT NULL AND team2_id IS NOT NULL",
+            (tournament_id,),
+        ).fetchall()
+    }
+
+
+async def _notify_match(bot: Bot, connection: sqlite3.Connection, match: sqlite3.Row) -> None:
+    """Pair announcement: captains chat + a private message to both captains."""
+    t1 = _team_brief(connection, match["team1_id"])
+    t2 = _team_brief(connection, match["team2_id"])
+    if not t1 or not t2:
+        return
+    cap1 = connection.execute(
+        "SELECT lu.tg_id, lu.username FROM league_teams lt JOIN league_users lu ON lu.id = lt.captain_id WHERE lt.id = ?",
+        (match["team1_id"],),
+    ).fetchone()
+    cap2 = connection.execute(
+        "SELECT lu.tg_id, lu.username FROM league_teams lt JOIN league_users lu ON lu.id = lt.captain_id WHERE lt.id = ?",
+        (match["team2_id"],),
+    ).fetchone()
+    stage = _match_stage(connection, match)
+    group_lang = default_chat_lang()
+    cap1_tag = f"@{cap1['username']}" if cap1 and cap1["username"] else t("captain_n", group_lang, n=1)
+    cap2_tag = f"@{cap2['username']}" if cap2 and cap2["username"] else t("captain_n", group_lang, n=2)
+    hub_line = t("hub_line", group_lang, hub=FACEIT_HUB_URL) if FACEIT_HUB_URL else ""
+    if stage == "first":
         msg = t("match_group", group_lang, t1=t1["name"], t2=t2["name"], c1=cap1_tag, c2=cap2_tag, hub=hub_line)
-        if CAPTAIN_GROUP_ID:
-            try:
-                await bot.send_message(chat_id=CAPTAIN_GROUP_ID, text=msg)
-            except TelegramError:
-                logging.exception("Failed to send to captain group")
-        for cap, team in [(cap1, t1), (cap2, t2)]:
-            if cap:
-                await invite_captain_to_group(bot, int(cap["tg_id"]), str(team["name"]))
-                try:
-                    cap_lang = lang_for_user(int(cap["tg_id"]))
-                    await bot.send_message(
-                        chat_id=int(cap["tg_id"]),
-                        text=t("match_captain", cap_lang, t1=t1["name"], t2=t2["name"]),
-                    )
-                except TelegramError:
-                    pass
+    else:
+        msg = t("next_match_group", group_lang, stage=t(f"stage_{stage}", group_lang),
+                t1=t1["name"], t2=t2["name"], c1=cap1_tag, c2=cap2_tag, hub=hub_line)
+    if CAPTAIN_GROUP_ID:
+        try:
+            await bot.send_message(chat_id=CAPTAIN_GROUP_ID, text=msg)
+        except TelegramError:
+            logging.exception("Failed to send to captain group")
+    for cap, team in [(cap1, t1), (cap2, t2)]:
+        if not cap:
+            continue
+        await invite_captain_to_group(bot, int(cap["tg_id"]), str(team["name"]))
+        try:
+            cap_lang = lang_for_user(int(cap["tg_id"]))
+            if stage == "first":
+                text = t("match_captain", cap_lang, t1=t1["name"], t2=t2["name"])
+            else:
+                text = t("next_match_captain", cap_lang, stage=t(f"stage_{stage}", cap_lang), t1=t1["name"], t2=t2["name"])
+            await bot.send_message(chat_id=int(cap["tg_id"]), text=text)
+        except TelegramError:
+            pass
+
+
+async def notify_new_bracket_matches(bot: Bot, connection: sqlite3.Connection, tournament_id: int, before: set) -> None:
+    """Announce matches that got both teams since `before` (e.g. after a score was entered)."""
+    for match_id in sorted(ready_bracket_match_ids(connection, tournament_id) - before):
+        match = connection.execute("SELECT * FROM tournament_bracket_matches WHERE id = ?", (match_id,)).fetchone()
+        try:
+            await _notify_match(bot, connection, match)
+        except Exception:
+            logging.exception("Failed to announce bracket match %s", match_id)
+
+
+async def _notify_captains(bot: Bot, connection: sqlite3.Connection, tournament_id: int) -> None:
+    """Right after the bracket is made: every match that already has two teams."""
+    await notify_new_bracket_matches(bot, connection, tournament_id, set())
 
 
 async def generate_weekly_brackets(bot: Bot) -> None:
