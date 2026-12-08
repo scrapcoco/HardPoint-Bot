@@ -128,7 +128,7 @@
     "Не удалось отправить заявку. Попробуй ещё раз.": ["Nie udało się wysłać zgłoszenia. Spróbuj ponownie.", "Couldn't send the application. Try again."],
     "Откройте из Telegram, чтобы участвовать в турнирах.": ["Otwórz w Telegramie, aby brać udział w turniejach.", "Open in Telegram to join tournaments."],
     // LIVE
-    "Сетка": ["Drabinka", "Bracket"], "Загрузка...": ["Ładowanie...", "Loading..."], "Финал": ["Finał", "Final"],
+    "Сетка": ["Drabinka", "Bracket"], "Загрузка...": ["Ładowanie...", "Loading..."], "Финал": ["Finał", "Final"], "Матч за 3-е место": ["Mecz o 3. miejsce", "Third-place match"],
     "Полуфинал": ["Półfinał", "Semi-final"], "1/4 финала": ["Ćwierćfinał", "Quarter-final"], "1/8 финала": ["1/8 finału", "Round of 16"],
     "Записаться": ["Zapisz się", "Sign up"], "Чемпион недели": ["Mistrz tygodnia", "Champion of the week"], "Твой матч": ["Twój mecz", "Your match"],
     "Ждём соперника": ["Czekamy na rywala", "Waiting for opponent"], "Открыть комнату FACEIT ↗": ["Otwórz pokój FACEIT ↗", "Open FACEIT room ↗"],

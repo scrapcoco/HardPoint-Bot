@@ -474,8 +474,16 @@ function renderLiveBracket(data) {
     const list = (rounds[rnd] || []).filter(m => m !== myMatch || b.status === "finished");
     if (!list.length) return;
     const isFinal = rnd === nums.length;
-    html += `<p class="home-group-label">${isFinal ? "🏆&nbsp;" : ""}${roundLabel(rnd, nums.length)}</p>`;
-    list.forEach(m => { html += renderLiveMatch(m, false, isFinal); });
+    if (isFinal) {
+      // Final round: match 1 = final, match 2 = third-place match.
+      const finals = list.filter(m => m.matchNumber !== 2);
+      const third = list.filter(m => m.matchNumber === 2);
+      if (finals.length) html += `<p class="home-group-label">🏆&nbsp;Финал</p>` + finals.map(m => renderLiveMatch(m, false, true)).join("");
+      if (third.length) html += `<p class="home-group-label">🥉&nbsp;Матч за 3-е место</p>` + third.map(m => renderLiveMatch(m)).join("");
+      return;
+    }
+    html += `<p class="home-group-label">${roundLabel(rnd, nums.length)}</p>`;
+    list.forEach(m => { html += renderLiveMatch(m); });
   });
   liveContent.innerHTML = html;
 }

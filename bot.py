@@ -1130,6 +1130,21 @@ def generate_bracket(connection: sqlite3.Connection, tournament_id: int) -> Dict
                 """,
                 (tournament_id, rnd, mn, now),
             )
+    # Third-place match: final round, match 2 (semi-final losers).
+    connection.execute(
+        """
+        INSERT INTO tournament_bracket_matches
+            (tournament_id, round, match_number, status, created_at)
+        VALUES (?, ?, 2, 'pending', ?)
+        """,
+        (tournament_id, num_rounds, now),
+    )
+    # Teams with a bye go straight to the next round.
+    for bye in connection.execute(
+        "SELECT id FROM tournament_bracket_matches WHERE tournament_id = ? AND round = 1 AND status = 'bye' ORDER BY match_number",
+        (tournament_id,),
+    ).fetchall():
+        advance_winner(connection, tournament_id, int(bye["id"]))
     connection.execute(
         "UPDATE tournaments SET status = 'active', bracket_generated_at = ? WHERE id = ?",
         (now, tournament_id),
@@ -1152,6 +1167,52 @@ def _team_brief(connection: sqlite3.Connection, team_id: Optional[int]) -> Optio
     return {"id": int(row["id"]), "name": row["name"], "format": row["format"], "logoUrl": team_logo_url(row)}
 
 
+def _bracket_match(connection: sqlite3.Connection, tournament_id: int, rnd: int, num: int) -> Optional[sqlite3.Row]:
+    return connection.execute(
+        "SELECT * FROM tournament_bracket_matches WHERE tournament_id = ? AND round = ? AND match_number = ?",
+        (tournament_id, rnd, num),
+    ).fetchone()
+
+
+def _finish_if_decided(connection: sqlite3.Connection, tournament_id: int, final_round: int) -> None:
+    final = _bracket_match(connection, tournament_id, final_round, 1)
+    third = _bracket_match(connection, tournament_id, final_round, 2)
+    if not final or not final["winner_id"]:
+        return
+    if third and str(third["status"]) not in {"played", "bye"}:
+        return
+    connection.execute(
+        "UPDATE tournaments SET winner_team_id = ?, status = 'finished' WHERE id = ?",
+        (final["winner_id"], tournament_id),
+    )
+
+
+def _send_loser_to_third_place(connection: sqlite3.Connection, tournament_id: int, semi: sqlite3.Row, final_round: int) -> None:
+    """Semi-final loser goes to the third-place match (semi 1 → slot 1, semi 2 → slot 2).
+    If a semi-final was a bye there is no loser: the other loser takes third place without a game."""
+    third = _bracket_match(connection, tournament_id, final_round, 2)
+    if not third:
+        return
+    winner = semi["winner_id"]
+    loser = semi["team2_id"] if winner == semi["team1_id"] else semi["team1_id"]
+    column = "team1_id" if int(semi["match_number"]) % 2 == 1 else "team2_id"
+    if loser:
+        connection.execute(f"UPDATE tournament_bracket_matches SET {column} = ? WHERE id = ?", (loser, int(third["id"])))
+    semis = connection.execute(
+        "SELECT * FROM tournament_bracket_matches WHERE tournament_id = ? AND round = ?",
+        (tournament_id, final_round - 1),
+    ).fetchall()
+    if all(s["winner_id"] for s in semis):
+        third = _bracket_match(connection, tournament_id, final_round, 2)
+        teams = [x for x in (third["team1_id"], third["team2_id"]) if x]
+        if len(teams) < 2:
+            connection.execute(
+                "UPDATE tournament_bracket_matches SET status = 'bye', winner_id = ? WHERE id = ?",
+                (teams[0] if teams else None, int(third["id"])),
+            )
+            _finish_if_decided(connection, tournament_id, final_round)
+
+
 def advance_winner(connection: sqlite3.Connection, tournament_id: int, match_id: int) -> None:
     match = connection.execute(
         "SELECT * FROM tournament_bracket_matches WHERE id = ?", (match_id,)
@@ -1160,6 +1221,15 @@ def advance_winner(connection: sqlite3.Connection, tournament_id: int, match_id:
         return
     current_round = int(match["round"])
     current_num = int(match["match_number"])
+    final_round = int(connection.execute(
+        "SELECT MAX(round) AS r FROM tournament_bracket_matches WHERE tournament_id = ?", (tournament_id,)
+    ).fetchone()["r"])
+    if current_round == final_round:
+        # Match 1 is the final, match 2 the third-place match: finish when both are decided.
+        _finish_if_decided(connection, tournament_id, final_round)
+        return
+    if current_round == final_round - 1:
+        _send_loser_to_third_place(connection, tournament_id, match, final_round)
     next_round = current_round + 1
     next_match_num = (current_num + 1) // 2
     next_match = connection.execute(
